@@ -42,6 +42,14 @@
         })();
     </script>
     
+    <!-- Service Worker Registration for Local Storage / PWA Cache -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW registration failed: ', err));
+            });
+        }
+    </script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome -->
@@ -59,7 +67,8 @@
                             card: '#111827',
                             cardHover: '#1f2937',
                             accent: '#1e293b',
-                            gold: '#f59e0b'
+                            gold: '#d4b15f',
+                            glow: 'rgba(212, 177, 95, 0.25)'
                         }
                     }
                 }
@@ -742,16 +751,165 @@
         html[data-theme="day"] .lb-badge{border-color:#fff}
         html[data-theme="day"] .lb-row .lb-avatar{background:linear-gradient(145deg,#e6edf3,#cdd8e2);color:#2b4257;box-shadow:inset 0 0 0 1px rgba(23,59,87,.1)}
         @media (max-width:380px){.lb-podium{gap:6px}.lb-name{font-size:11.5px}.lb-num{font-size:24px}.p1 .lb-num{font-size:30px}.lb-avatar{width:42px;height:42px}.p1 .lb-avatar{width:54px;height:54px}}
+/* لون بنفسجي مساعد فوق هوية الكحلي والذهبي في نسخة GitHub */
+:root { --league-purple:#8664b6; --league-purple-soft:rgba(134,100,182,.15); --league-purple-line:rgba(166,137,208,.38); }
+.tab-btn.active { color:#f7f2ff !important; border-color:var(--league-purple-line) !important; background:linear-gradient(135deg,rgba(134,100,182,.18),rgba(212,177,95,.06)) !important; box-shadow:0 5px 18px rgba(134,100,182,.12),inset 0 1px 0 rgba(255,255,255,.05) !important; }
+.tab-btn.active i { color:#c8afe9 !important; }
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible { outline-color:rgba(166,137,208,.82) !important; }
+.player-compare-link { border-color:var(--league-purple-line) !important; }
+#formation-teams-grid > button[aria-pressed="true"] { border-color:var(--league-purple-line) !important; }
+.league-hero { background-image:radial-gradient(ellipse at 78% 0%,rgba(134,100,182,.07),transparent 32%),radial-gradient(ellipse at 88% 0%,rgba(212,177,95,.15),transparent 38%),linear-gradient(125deg,rgba(18,37,60,.97),rgba(8,20,36,.94) 56%,rgba(17,31,48,.98)) !important; }
+body[data-active-tab]:not([data-active-tab="standings"]) #highlights-bar { display:none !important; }
+.logo-fallback { position:relative; }
+.logo-fallback img { display:none !important; }
+.logo-fallback::after { content:"EL"; display:grid; place-items:center; width:100%; height:100%; color:#f0d99d; font:900 15px/1 system-ui,sans-serif; background:radial-gradient(circle at 50% 44%,#29364a 0 29%,#17283b 30% 55%,transparent 56%); }
+/* دخول الموقع وملف اللاعب — انتقال متدرج ومدته مناسبة */
+:root { --motion-arrive:cubic-bezier(.16,1,.3,1); }
+body.site-entering > header { animation:siteHeaderIn .82s var(--motion-arrive) both; }
+body.site-entering .desktop-nav-shell { animation:siteNavIn .92s var(--motion-arrive) .12s both; }
+body.site-entering #highlights-bar:not(:empty) { animation:siteHeroIn 1.08s var(--motion-arrive) .2s both; }
+body.site-entering main > .tab-content:not(.hidden) { animation:siteContentIn 1.42s var(--motion-arrive) .34s both !important; }
+@keyframes siteHeaderIn { from { opacity:0; transform:translateY(-18px); filter:blur(5px); } to { opacity:1; transform:translateY(0); filter:blur(0); } }
+@keyframes siteNavIn { from { opacity:0; transform:translateY(-12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes siteHeroIn { 0% { opacity:0; transform:translateY(18px) scale(.985); filter:blur(5px); } 72% { opacity:1; transform:translateY(-2px) scale(1.002); filter:blur(0); } 100% { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+@keyframes siteContentIn { from { opacity:0; transform:translateY(24px) scale(.985); filter:blur(5px); } to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+#player-profile-modal:not(.hidden) { animation:profileVeilIn .58s ease-out both; }
+#player-profile-modal:not(.hidden) .player-profile-card { transform-origin:50% 58%; animation:profileCardIn 1.02s var(--motion-arrive) .06s both !important; }
+#player-profile-modal:not(.hidden) .player-profile-head { animation:profilePartIn .72s var(--motion-arrive) .27s both; }
+#player-profile-modal:not(.hidden) .player-profile-stat { animation:profileStatIn .58s var(--motion-arrive) .48s both; }
+#player-profile-modal:not(.hidden) .player-profile-stat:nth-child(2) { animation-delay:.57s; }
+#player-profile-modal:not(.hidden) .player-profile-stat:nth-child(3) { animation-delay:.66s; }
+#player-profile-modal:not(.hidden) .player-profile-stat:nth-child(4) { animation-delay:.75s; }
+#player-profile-modal:not(.hidden) .player-profile-stat:nth-child(5) { animation-delay:.84s; }
+#player-profile-modal:not(.hidden) .player-profile-stat:nth-child(6) { animation-delay:.93s; }
+#player-profile-modal:not(.hidden) .player-profile-stat:nth-child(7) { animation-delay:1.02s; }
+#player-profile-modal:not(.hidden) .player-profile-card > p, #player-profile-modal:not(.hidden) .player-compare-link { animation:profilePartIn .62s var(--motion-arrive) 1.08s both; }
+@keyframes profileVeilIn { from { opacity:0; } to { opacity:1; } }
+@keyframes profileCardIn { 0% { opacity:0; transform:translateY(34px) scale(.92); filter:blur(8px); } 70% { opacity:1; transform:translateY(-3px) scale(1.012); filter:blur(0); } 100% { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+@keyframes profilePartIn { from { opacity:0; transform:translateY(14px); filter:blur(3px); } to { opacity:1; transform:translateY(0); filter:blur(0); } }
+@keyframes profileStatIn { from { opacity:0; transform:translateY(16px) scale(.95); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media (max-width:640px) { body.site-entering main > .tab-content:not(.hidden) { animation-duration:1.1s; } #player-profile-modal:not(.hidden) .player-profile-card { animation-duration:.86s !important; } #player-profile-modal:not(.hidden) .player-profile-stat { animation-duration:.48s; } }
+@media (prefers-reduced-motion:reduce) { body.site-entering > header,body.site-entering .desktop-nav-shell,body.site-entering #highlights-bar:not(:empty),body.site-entering main > .tab-content:not(.hidden),#player-profile-modal:not(.hidden),#player-profile-modal:not(.hidden) .player-profile-card,#player-profile-modal:not(.hidden) .player-profile-head,#player-profile-modal:not(.hidden) .player-profile-stat,#player-profile-modal:not(.hidden) .player-profile-card > p,#player-profile-modal:not(.hidden) .player-compare-link { animation-duration:.01ms !important; animation-delay:0ms !important; } }
+/* انتقال قصير للتبويب وحركة ملف اللاعب */
+.tab-content:not(.hidden) { animation: leagueTabOpen .46s cubic-bezier(.2,.75,.25,1) both; }
+@keyframes leagueTabOpen { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
+#player-profile-modal:not(.hidden) .player-profile-card { animation:playerProfileOpen .78s cubic-bezier(.16,1,.3,1) both !important; }
+@keyframes playerProfileOpen { 0% { opacity:0; transform:translateY(20px) scale(.97); } 72% { opacity:1; transform:translateY(-2px) scale(1.006); } 100% { opacity:1; transform:translateY(0) scale(1); } }
+@media (prefers-reduced-motion:reduce) { .tab-content:not(.hidden),#player-profile-modal:not(.hidden) .player-profile-card { animation-duration:.01ms !important; } }
+/* استعادة بطاقة المقارنة وزر الانتقال من ملف اللاعب */
+#player-comparison-result { width:100%; min-width:0; }
+.comparison-card { overflow:hidden; border:1px solid rgba(212,177,95,.24); border-radius:22px; background:linear-gradient(145deg,rgba(16,31,48,.96),rgba(8,19,32,.96)); box-shadow:0 14px 34px rgba(0,0,0,.16); }
+.comparison-duel-head { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); direction:ltr; background:linear-gradient(120deg,rgba(212,177,95,.08),rgba(134,100,182,.1)); }
+.comparison-duel-player { display:flex; min-width:0; align-items:center; gap:9px; padding:15px 12px; direction:rtl; }
+.comparison-duel-player:nth-child(2) { border-left:1px solid rgba(255,255,255,.12); }
+.comparison-duel-player .avatar { display:grid; width:34px; height:34px; flex:0 0 auto; place-items:center; border:1px solid rgba(134,100,182,.42); border-radius:50%; color:#c2a8e8; background:rgba(134,100,182,.12); }
+.comparison-duel-player strong { display:block; overflow:hidden; color:#f5f7fb; font-size:clamp(10px,2.8vw,13px); font-weight:900; text-overflow:ellipsis; white-space:nowrap; }
+.comparison-duel-player small { display:block; overflow:hidden; margin-top:2px; color:#9eacbd; font-size:clamp(8px,2.2vw,10px); text-overflow:ellipsis; white-space:nowrap; }
+.comparison-rating { display:inline-flex; flex:0 0 auto; align-items:baseline; gap:2px; margin-inline-start:auto; padding:5px 7px; border:1px solid rgba(212,177,95,.3); border-radius:10px; color:#f0d889; background:rgba(212,177,95,.08); font-size:14px; font-weight:900; white-space:nowrap; }
+.comparison-rating small { color:#aab6c5; font-size:8px; }
+.comparison-duel-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(70px,.52fr) minmax(0,1fr); align-items:center; gap:8px; padding:10px 12px; border-top:1px solid rgba(255,255,255,.07); direction:ltr; }
+.comparison-duel-value { display:flex; min-width:0; flex-direction:column; gap:5px; }
+.comparison-duel-value:first-child { align-items:flex-start; }
+.comparison-duel-value:last-child { align-items:flex-end; }
+.comparison-duel-value strong { color:#f1d47d; font-size:14px; font-weight:900; font-variant-numeric:tabular-nums; }
+.comparison-duel-label { color:#aeb9c6; text-align:center; font-size:9px; font-weight:800; }
+.comparison-track { display:block; width:min(100%,130px); height:4px; overflow:hidden; border-radius:99px; background:rgba(148,163,184,.14); }
+.comparison-track i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#8664b6,#d8b66e); }
+.player-compare-link { display:inline-flex; align-items:center; justify-content:center; gap:9px; margin-inline-start:auto; padding:9px 12px; border:1px solid rgba(134,100,182,.42); border-radius:12px; color:#e4d6f4; background:linear-gradient(135deg,rgba(134,100,182,.16),rgba(212,177,95,.05)); font-family:inherit; font-size:11px; font-weight:850; line-height:1.4; cursor:pointer; transition:transform .2s ease,border-color .2s ease,background .2s ease; }
+.player-compare-link:hover { transform:translateY(-1px); border-color:rgba(166,137,208,.65); background:rgba(134,100,182,.2); }
+html[data-theme="day"] .comparison-card { background:linear-gradient(145deg,#fff,#f4f7fa); border-color:rgba(23,59,87,.16); }
+html[data-theme="day"] .comparison-duel-head { background:linear-gradient(120deg,rgba(212,177,95,.13),rgba(134,100,182,.08)); }
+html[data-theme="day"] .comparison-duel-player strong { color:#1f2f3f; }
+html[data-theme="day"] .comparison-duel-player small,html[data-theme="day"] .comparison-duel-label { color:#6b7c8c; }
+html[data-theme="day"] .comparison-duel-row { border-color:rgba(23,59,87,.1); }
+html[data-theme="day"] .player-compare-link { color:#493b62; background:rgba(134,100,182,.1); }
+@media(max-width:420px) { .comparison-duel-player { gap:5px; padding:12px 7px; } .comparison-duel-player .avatar { width:29px; height:29px; } .comparison-rating { padding:4px 5px; font-size:12px; } .comparison-duel-row { grid-template-columns:minmax(0,1fr) minmax(58px,.5fr) minmax(0,1fr); gap:4px; padding:9px 7px; } .comparison-duel-value strong { font-size:12px; } .comparison-duel-label { font-size:8px; } }
+
+/* Season finale: one deliberate, cinematic moment; the gold mesh recalls a goal net. */
+#season-finale { position:fixed; inset:0; z-index:120; display:grid; place-items:center; padding:18px; overflow:hidden; color:#f7f3e8; background:radial-gradient(ellipse at 50% 46%,rgba(24,48,72,.88),rgba(3,10,20,.97) 72%); opacity:0; visibility:hidden; transition:opacity .55s ease,visibility .55s; }
+#season-finale.is-visible { opacity:1; visibility:visible; }
+.finale-stadium-glow { position:absolute; inset:-15%; pointer-events:none; opacity:0; background:radial-gradient(ellipse at 50% 15%,rgba(244,211,129,.2),transparent 42%),linear-gradient(180deg,rgba(7,17,29,.1),rgba(3,9,18,.82)); }
+#season-finale.is-playing .finale-stadium-glow { animation:finaleLights 1.15s ease-out both; }
+.finale-stage { position:relative; width:min(620px,100%); perspective:1100px; }
+.finale-net-card { position:relative; overflow:hidden; min-height:360px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:clamp(27px,7vw,56px) clamp(20px,6vw,54px) 28px; text-align:center; border:2px solid rgba(230,193,101,.94); border-radius:30px 30px 24px 24px; background:linear-gradient(150deg,rgba(12,30,50,.96),rgba(5,15,28,.97)); box-shadow:0 0 0 1px rgba(255,234,174,.18) inset,0 30px 100px rgba(0,0,0,.56),0 0 58px rgba(214,175,86,.13); transform:translateY(44vh) scale(.26) rotateX(12deg); opacity:.28; }
+.finale-net-card:before { content:""; position:absolute; inset:0; opacity:.34; pointer-events:none; background:repeating-linear-gradient(0deg,transparent 0 20px,rgba(229,193,107,.18) 21px 22px),repeating-linear-gradient(90deg,transparent 0 20px,rgba(229,193,107,.16) 21px 22px); mask-image:linear-gradient(135deg,black,transparent 68%); }
+.finale-net-card:after { content:""; position:absolute; inset:4px; opacity:0; pointer-events:none; border-radius:25px 25px 20px 20px; background:linear-gradient(115deg,transparent 43%,rgba(255,255,255,.98) 43.15%,transparent 43.5%),linear-gradient(70deg,transparent 54%,rgba(255,255,255,.9) 54.12%,transparent 54.45%),linear-gradient(155deg,transparent 61%,rgba(230,193,101,.95) 61.13%,transparent 61.45%),linear-gradient(25deg,transparent 33%,rgba(255,255,255,.78) 33.12%,transparent 33.4%); clip-path:polygon(42% 38%,48% 44%,54% 37%,52% 49%,60% 55%,51% 54%,46% 65%,45% 54%,37% 50%,45% 47%); }
+#season-finale.is-playing .finale-net-card { animation:finaleCardArrival 1.35s cubic-bezier(.16,.86,.24,1) .18s forwards; }
+#season-finale.is-hit .finale-net-card { animation:finaleImpact .45s cubic-bezier(.2,.85,.2,1) both; }
+#season-finale.is-hit .finale-net-card:after { animation:finaleCrack .75s ease-out .08s forwards; }
+.finale-kicker { position:relative; display:inline-flex; align-items:center; gap:9px; margin-bottom:18px; color:#e7c977; font-size:11px; font-weight:900; letter-spacing:.16em; text-transform:uppercase; }
+.finale-kicker:before,.finale-kicker:after { content:""; width:28px; height:1px; background:linear-gradient(90deg,transparent,#d8b65f); }
+.finale-kicker:after { transform:scaleX(-1); }
+.finale-title { position:relative; max-width:13ch; margin:0; color:#fff9e9; font-size:clamp(29px,7vw,53px); line-height:1.18; font-weight:950; text-wrap:balance; text-shadow:0 5px 30px rgba(231,201,119,.15); }
+.finale-copy { position:relative; max-width:40ch; margin:17px 0 0; color:#bdc8d5; font-size:clamp(13px,3.3vw,16px); line-height:1.9; }
+.finale-champion { position:relative; display:inline-flex; align-items:center; gap:9px; margin-top:22px; padding:9px 15px; color:#f1d98e; border:1px solid rgba(226,190,100,.3); border-radius:999px; background:rgba(214,177,93,.08); font-size:12px; font-weight:850; }
+.finale-champion i { color:#f2d484; }
+.finale-actions { position:relative; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:27px; }
+.finale-continue { min-height:45px; padding:0 21px; border:1px solid rgba(238,209,135,.74); border-radius:14px; color:#101a27; background:linear-gradient(135deg,#f1d991,#c8a34a); font-family:inherit; font-size:13px; font-weight:900; box-shadow:0 8px 30px rgba(210,174,88,.18); cursor:pointer; transition:transform .18s ease,filter .18s ease; }
+.finale-continue:hover { transform:translateY(-2px); filter:brightness(1.06); }
+.finale-sound { min-height:42px; padding:0 13px; border:1px solid rgba(224,232,240,.18); border-radius:13px; color:#dbe3ec; background:rgba(255,255,255,.045); font-family:inherit; font-size:11px; font-weight:700; cursor:pointer; }
+.finale-ball { position:absolute; z-index:3; left:calc(50% - 38px); top:calc(50% - 38px); display:grid; place-items:center; width:76px; height:76px; border-radius:50%; color:#f9f5e8; font-size:57px; filter:drop-shadow(0 13px 18px rgba(0,0,0,.45)); opacity:0; transform:translate(-43vw,44vh) rotate(-220deg) scale(.38); }
+#season-finale.is-playing .finale-ball { animation:finaleBallShot .66s cubic-bezier(.14,.72,.22,1) 1.32s forwards; }
+.finale-ball i { color:#f6f1e4; }
+.finale-impact-flash { position:absolute; z-index:2; left:50%; top:50%; width:20px; height:20px; border-radius:50%; background:#fff4ca; opacity:0; transform:translate(-50%,-50%); pointer-events:none; }
+#season-finale.is-hit .finale-impact-flash { animation:finaleFlash .45s ease-out both; }
+.finale-skip { position:absolute; top:max(16px,env(safe-area-inset-top)); inset-inline-end:18px; z-index:5; padding:8px 12px; color:#d6dfeb; border:1px solid rgba(255,255,255,.15); border-radius:999px; background:rgba(6,15,27,.72); font-family:inherit; font-size:11px; font-weight:700; cursor:pointer; }
+html[data-theme="day"] #season-finale { color:#1a2d3e; background:radial-gradient(ellipse at 50% 42%,rgba(65,97,128,.82),rgba(7,19,33,.97) 72%); }
+@keyframes finaleLights { 0%{opacity:0} 38%{opacity:1} 100%{opacity:.68} }
+@keyframes finaleCardArrival { 0%{opacity:.2;transform:translateY(39vh) scale(.28) rotateX(14deg)} 72%{opacity:1;transform:translateY(-8px) scale(1.02) rotateX(0)} 100%{opacity:1;transform:translateY(0) scale(1) rotateX(0)} }
+@keyframes finaleBallShot { 0%{opacity:0;transform:translate(-43vw,44vh) rotate(-220deg) scale(.38)} 12%{opacity:1} 78%{opacity:1;transform:translate(0,0) rotate(390deg) scale(1)} 100%{opacity:0;transform:translate(0,0) rotate(430deg) scale(.8)} }
+@keyframes finaleImpact { 0%{transform:translateX(0) rotate(0)} 18%{transform:translateX(-7px) rotate(-.7deg)} 36%{transform:translateX(8px) rotate(.8deg)} 54%{transform:translateX(-5px) rotate(-.45deg)} 72%{transform:translateX(3px) rotate(.25deg)} 100%{transform:translateX(0) rotate(0)} }
+@keyframes finaleCrack { 0%{opacity:0} 28%{opacity:.98} 100%{opacity:.72} }
+@keyframes finaleFlash { 0%{opacity:.9;box-shadow:0 0 0 0 rgba(255,235,176,.7)} 100%{opacity:0;box-shadow:0 0 0 125px rgba(255,235,176,0)} }
+@media(max-width:540px){.finale-net-card{min-height:390px;border-radius:25px;padding-inline:19px}.finale-ball{left:calc(50% - 31px);top:calc(50% - 31px);font-size:48px;width:62px;height:62px}.finale-stage{width:min(430px,100%)}.finale-title{font-size:clamp(29px,9vw,43px)}}
+@media(prefers-reduced-motion:reduce){#season-finale,.finale-net-card,.finale-ball,.finale-stadium-glow,.finale-impact-flash{animation:none!important;transition:none!important}.finale-net-card{opacity:1;transform:none}.finale-ball{display:none}}
+/* Rive finale: the drawing is full-screen; the closing copy settles inside its goal frame. */
+#season-finale-rive { position:absolute; inset:0; z-index:0; display:block; width:100%; height:100%; pointer-events:none; opacity:0; transition:opacity .35s ease; }
+#season-finale.has-rive { background:#071321; }
+#season-finale.has-rive #season-finale-rive { opacity:1; }
+#season-finale.has-rive .finale-stadium-glow,
+#season-finale.has-rive .finale-ball,
+#season-finale.has-rive .finale-impact-flash { display:none; }
+#season-finale.has-rive .finale-stage { position:absolute; inset:0; width:100%; max-width:none; perspective:none; pointer-events:none; }
+#season-finale.has-rive .finale-net-card {
+  position:absolute; top:50.4%; left:50%; z-index:2; width:min(61.25vw,590px); min-height:clamp(190px,27vh,244px); max-height:calc(100vh - 132px);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; overflow:visible; padding:clamp(9px,2vh,19px) clamp(10px,2vw,28px);
+  border:0; border-radius:0; background:transparent; box-shadow:none; text-align:center; pointer-events:auto;
+  opacity:0; transform:translate(-50%,-50%); transition:none; animation:none;
+}
+#season-finale.has-rive .finale-net-card:before,
+#season-finale.has-rive .finale-net-card:after { display:none; }
+#season-finale.has-rive.is-hit .finale-net-card { opacity:1; animation:finaleRiveCopyIn .78s cubic-bezier(.2,.8,.2,1) both; }
+#season-finale.has-rive .finale-kicker { margin-bottom:5px; font-size:10px; }
+#season-finale.has-rive .finale-title { max-width:15ch; font-size:clamp(21px,4.1vw,35px); line-height:1.12; }
+#season-finale.has-rive .finale-copy { max-width:42ch; margin:7px 0 0; font-size:clamp(11px,2.2vw,14px); line-height:1.48; }
+#season-finale.has-rive .finale-champion { margin-top:9px; padding:6px 11px; font-size:10px; }
+#season-finale.has-rive .finale-actions { margin-top:11px; gap:7px; }
+#season-finale.has-rive .finale-continue { min-height:39px; padding:0 15px; border-radius:12px; font-size:11px; }
+#season-finale.has-rive .finale-sound { width:39px; min-height:39px; padding:0; font-size:0; }
+#season-finale.has-rive .finale-sound i { font-size:13px; }
+#season-finale.has-rive .finale-skip { z-index:5; }
+@media (max-aspect-ratio:0.71) {
+  #season-finale.has-rive .finale-net-card { width:min(calc(100vw - 48px),590px); }
+  #season-finale.has-rive .finale-title { font-size:clamp(20px,6.2vw,29px); }
+  #season-finale.has-rive .finale-copy { font-size:clamp(10px,3.3vw,13px); }
+}
+@keyframes finaleRiveCopyIn { from { opacity:0; transform:translate(-50%,calc(-50% + 12px)) scale(.985); } to { opacity:1; transform:translate(-50%,-50%) scale(1); } }
+@media(prefers-reduced-motion:reduce) {
+  #season-finale.has-rive #season-finale-rive { transition:none; }
+  #season-finale.has-rive.is-hit .finale-net-card { animation:none; opacity:1; }
+}
 </style>
 </head>
-<body class="custom-scrollbar">
+<body class="custom-scrollbar site-entering">
+<script>window.setTimeout(() => document.body.classList.remove('site-entering'), 1950);</script>
 
     <!-- Header Navigation -->
     <header class="bg-brand-dark/95 backdrop-blur border-b border-slate-800 sticky top-0 z-50 shadow-md">
         <div class="max-w-6xl mx-auto px-4 py-2.5 flex justify-between items-center">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden shadow-lg shadow-amber-500/10 border border-slate-700/60 shrink-0 bg-slate-900 flex items-center justify-center">
-                    <img id="league-logo-svg" src="/league-brand.webp" alt="شعار دوري النخبة" width="48" height="48" class="w-full h-full object-cover">
+                    <img id="league-logo-svg" src="/league-brand.webp" alt="شعار دوري النخبة" width="48" height="48"  onerror="this.style.display='none';this.parentElement.classList.add('logo-fallback')" class="w-full h-full object-cover">
                 </div>
                 <div>
                     <h1 class="text-base sm:text-xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-200 leading-tight">
@@ -787,10 +945,11 @@
             </button>
 <button id="tab-shorts" type="button" onclick="switchTab('shorts')" class="tab-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm text-gray-400 hover:text-white transition flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-clapperboard text-amber-300"></i> Shorts</button>
             <button onclick="switchTab('formations')" id="tab-formations" class="tab-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm text-gray-400 hover:text-white transition flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-shirt text-cyan-300"></i> التشكيلات</button>
+            <button onclick="switchTab('player-compare')" id="tab-player-compare" class="tab-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm text-gray-400 hover:text-white transition flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-scale-balanced text-amber-300"></i> مقارنة لاعبين</button>
             <button onclick="switchTab('weekformation')" id="tab-weekformation" class="tab-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm text-gray-400 hover:text-white transition flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-people-group text-amber-300"></i> تشكيلة الأسبوع</button>
             <button onclick="switchTab('feedback')" id="tab-feedback" class="tab-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm text-gray-400 hover:text-white transition flex items-center gap-2 whitespace-nowrap"><i class="fa-regular fa-message text-cyan-300"></i> الشكاوى والمقترحات</button>
             
-            <button onclick="switchTab('game')" id="tab-game" class="tab-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm text-gray-400 hover:text-white transition flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-futbol text-emerald-400"></i> العب أنت</button>
+            <button onclick="switchTab('vordo-game')" id="tab-vordo-game" class="tab-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm text-gray-400 hover:text-white transition flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-gamepad text-amber-500"></i> العب أنت</button>
             <button onclick="switchTab('game-rankings')" id="tab-game-rankings" class="tab-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm text-gray-400 hover:text-white transition flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-ranking-star text-amber-400"></i> ترتيبك في اللعبة</button>
             <button onclick="switchTab('scorers')" id="tab-scorers" class="tab-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm text-gray-400 hover:text-white transition flex items-center gap-2 whitespace-nowrap">
                 <i class="fa-solid fa-bullseye text-amber-400"></i> الهدافون
@@ -830,6 +989,14 @@
                 <div id="formation-teams-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5"></div>
                 <div id="formation-roster" aria-live="polite"></div>
             </div>
+        </div>
+
+        <div id="view-player-compare" class="tab-content hidden">
+            <section class="bg-brand-card rounded-2xl border border-slate-800 p-4 sm:p-6 shadow-xl">
+                <div class="mb-5"><h2 class="mt-1 text-lg font-black text-white">مقارنة لاعبين</h2><p class="mt-1 text-xs text-gray-400">اختر لاعبين من التشكيلات وقارن أرقامهم المسجلة.</p></div>
+                <div class="grid gap-3 sm:grid-cols-2"><label class="space-y-1 text-xs font-bold text-gray-300">اللاعب الأول<select id="compare-player-a" onchange="window.renderPlayerComparison()" class="w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm text-white"></select></label><label class="space-y-1 text-xs font-bold text-gray-300">اللاعب الثاني<select id="compare-player-b" onchange="window.renderPlayerComparison()" class="w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm text-white"></select></label></div>
+                <div id="player-comparison-result" class="mt-5"></div>
+            </section>
         </div>
 
         <!-- Standings Tab -->
@@ -906,6 +1073,33 @@
                 <div id="reds-list" class="space-y-2"></div>
             </div>
         </div>
+
+        <!-- Footdle Classic Game Tab -->
+        <div id="view-vordo-game" class="tab-content hidden">
+            <div class="bg-brand-card rounded-2xl border border-slate-800 p-4 sm:p-6 shadow-2xl max-w-2xl mx-auto">
+                <h2 class="font-bold text-xl text-amber-400 mb-2 flex items-center gap-2"><i class="fa-solid fa-futbol"></i> Footdle Classic</h2>
+                <p class="text-xs text-gray-400 mb-4">خمن اللاعب في 6 محاولات. 🟩 مطابق • 🟨 قريب • ⬜ لا مطابق</p>
+                <div class="relative mb-4">
+                    <input id="footdle-search" type="text" autocomplete="off" placeholder="ابحث عن لاعب..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                    <div id="footdle-suggestions" class="absolute z-20 w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl max-h-60 overflow-y-auto hidden"></div>
+                </div>
+                <div id="footdle-board" class="space-y-2 mb-4"></div>
+                <div id="footdle-status" class="text-sm text-gray-300 mb-2"></div>
+                <div id="footdle-streak" class="text-xs text-amber-400"></div>
+            </div>
+        </div>
+
+        <!-- Footdle Modal -->
+        <div id="footdle-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+            <div class="bg-brand-card border border-slate-800 p-6 rounded-2xl max-w-sm w-full text-center shadow-2xl">
+                <h3 id="footdle-modal-title" class="text-2xl font-black text-amber-400 mb-2"></h3>
+                <p id="footdle-modal-msg" class="text-gray-300 text-sm mb-4"></p>
+                <div id="footdle-modal-answer" class="text-lg font-bold text-white mb-4"></div>
+                <button onclick="Footdle.share()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-xl transition text-sm mb-2">مشاركة النتيجة</button>
+                <button onclick="document.getElementById('footdle-modal').classList.add('hidden');document.getElementById('footdle-modal').classList.remove('flex');" class="w-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-bold py-2.5 rounded-xl transition text-sm">إغلاق</button>
+            </div>
+        </div>
+
 
         <!-- Penalties Tab -->
         <div id="view-penalties" class="tab-content hidden space-y-4">
@@ -1007,24 +1201,29 @@
   <header class="player-profile-head"><button type="button" aria-label="إغلاق" onclick="window.closeModal('player-profile-modal')" class="player-profile-close"><i class="fa-solid fa-xmark"></i></button><span class="player-profile-avatar"><i class="fa-solid fa-shirt"></i></span><div><span id="player-profile-team" class="player-profile-team"></span><h2 id="player-profile-title" class="player-profile-name"></h2><span id="player-profile-rank" class="player-profile-rank"></span></div><div class="player-profile-rating"><strong id="player-profile-rating">0.0</strong><small>من 10</small></div></header>
   <div class="grid grid-cols-2 gap-2 p-4 sm:grid-cols-4"><article class="player-profile-stat"><i class="fa-solid fa-futbol"></i><strong id="player-profile-goals">0</strong><span>الأهداف</span></article><article class="player-profile-stat"><i class="fa-solid fa-wand-magic-sparkles"></i><strong id="player-profile-assists">0</strong><span>الأسيستات</span></article><article class="player-profile-stat"><i class="fa-solid fa-crown"></i><strong id="player-profile-motm">0</strong><span>رجل الأسبوع</span></article><article class="player-profile-stat"><i class="fa-solid fa-square"></i><strong id="player-profile-yellow">0</strong><span>بطاقات صفراء</span></article><article class="player-profile-stat"><i class="fa-solid fa-square"></i><strong id="player-profile-red">0</strong><span>بطاقات حمراء</span></article><article class="player-profile-stat"><i class="fa-solid fa-arrow-rotate-left"></i><strong id="player-profile-own-goals">0</strong><span>أهداف عكسية</span></article><article class="player-profile-stat"><i class="fa-solid fa-ranking-star"></i><strong id="player-profile-team-rank">—</strong><span>ترتيب الفريق</span></article></div>
   <p class="px-4 pb-4 text-center text-[10px] text-gray-500">التقييم تقديري من إحصائيات اللاعب المسجلة في الدوري.</p>
+  <div class="flex px-4 pb-4"><button type="button" onclick="window.openPlayerComparison(document.getElementById('player-profile-title').textContent)" class="player-compare-link"><i class="fa-solid fa-scale-balanced"></i><span>مقارنة بلاعب آخر</span><i class="fa-solid fa-arrow-left text-[10px]"></i></button></div>
  </section>
 </div>
-<div id="welcome-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-[60]" role="dialog" aria-modal="true" aria-labelledby="latest-updates-title">
-        <div class="w-full max-w-md rounded-3xl border border-amber-300/20 bg-gradient-to-br from-slate-900 to-brand-card p-6 sm:p-8 text-center shadow-2xl shadow-black/40">
-            <section class="latest-updates" aria-labelledby="latest-updates-title">
-                <h2 id="latest-updates-title" class="latest-updates-heading">اخر التحديثات</h2>
-                <ul class="latest-updates-list">
-                    <li>إضافة العقوبات على الفرق</li>
-                    <li>تحديث الإحصائيات</li>
-                    <li>تحديث تشكيلة الأسبوع</li>
-                    <li>إضافة خانة تشكيلة الأسبوع</li>
-                    <li>تعديل لعبة «العب أنت»</li>
-                    <li>معرفة إحصاءات اللاعب من التشكيلات</li>
-                </ul>
-            </section>
-            <button type="button" onclick="window.dismissWelcome()" class="welcome-accept mt-6 w-full rounded-xl bg-amber-400 px-5 py-3 text-sm font-extrabold text-slate-950 transition hover:bg-amber-300">موافق</button>
+
+    <section id="season-finale" aria-hidden="true" aria-labelledby="finale-title" role="dialog" aria-modal="true">
+      <canvas id="season-finale-rive" aria-hidden="true" tabindex="-1"></canvas>
+      <div class="finale-stadium-glow" aria-hidden="true"></div>
+      <button type="button" class="finale-skip" onclick="window.closeSeasonFinale()">تخطّي المشهد</button>
+      <div class="finale-stage">
+        <div class="finale-net-card" id="finale-card">
+          <span class="finale-kicker"><i class="fa-solid fa-flag-checkered"></i> نهاية الموسم</span>
+          <h2 id="finale-title" class="finale-title">صفّرت صافرة الختام… وبقيت الحكاية</h2>
+          <p class="finale-copy">شكرًا لكل فريق ولاعب ومشجع صنع لحظةً لا تُنسى. انتهى موسم النخبة، والحكاية مستمرة.</p>
+          <span id="finale-champion" class="finale-champion hidden"><i class="fa-solid fa-trophy"></i><span></span></span>
+          <div class="finale-actions">
+            <button type="button" class="finale-continue" onclick="window.closeSeasonFinale()">متابعة الدوري <i class="fa-solid fa-arrow-left"></i></button>
+            <button type="button" class="finale-sound" id="finale-sound-button" onclick="window.playSeasonFinaleWhistle()"><i class="fa-solid fa-volume-high"></i> تشغيل الصافرة</button>
+          </div>
         </div>
-    </div>
+      </div>
+      <span class="finale-ball" aria-hidden="true"><i class="fa-solid fa-futbol"></i></span>
+      <span class="finale-impact-flash" aria-hidden="true"></span>
+    </section>
 
     <!-- ADMIN AUTH MODAL -->
     <div id="modal-auth" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
@@ -1086,6 +1285,7 @@
                     <h3 class="font-bold text-xs sm:text-sm text-gray-300">إدارة النتائج والأحداث، وحدّد الجولة لتجميع مبارياتها</h3>
                     <button onclick="addNewMatch()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ إضافة مباراة</button>
                 </div>
+                <div id="admin-season-finale-control"></div>
                 <div id="admin-matches-list" class="space-y-3"></div>
             </div>
 
@@ -1446,19 +1646,6 @@
             return pool[Math.floor(Math.random() * pool.length)].color;
         }
 
-        window.dismissWelcome = function() {
-            const modal = document.getElementById('welcome-modal');
-            modal?.classList.add('hidden');
-            modal?.classList.remove('flex');
-        }
-
-        function showLatestUpdatesOnEntry() {
-            const modal = document.getElementById('welcome-modal');
-            if(!modal) return;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
         function getRankedItems(items) {
             if(!items || items.length === 0) return [];
             const sorted = [...items].sort((a, b) => b.count - a.count);
@@ -1608,7 +1795,7 @@ window.renderHighlights = function() {
   else if(index===1)badgeClass="bg-slate-400/20 text-slate-300";
   else if(index===2)badgeClass="bg-amber-700/20 text-amber-600";
   const form=(recent.get(String(team.name||""))||[]).slice(-5);
-  const formMarkup=form.length?"<div class='team-last-five' aria-label='آخر خمس نتائج'>"+form.map(result=>{const labels={win:"ف",draw:"ت",loss:"خ"};const titles={win:"فوز",draw:"تعادل",loss:"خسارة"};return "<span class='form-dot form-dot--"+result+"' title='"+titles[result]+"' aria-label='"+titles[result]+"'>"+labels[result]+"</span>";}).join("")+"</div>":"";
+  const formMarkup=form.length?"<div class='team-last-five' aria-label='آخر خمس نتائج'>"+form.map(result=>{const titles={win:"فوز",draw:"تعادل",loss:"خسارة"};return "<span class='form-dot form-dot--"+result+"' title='"+titles[result]+"' aria-label='"+titles[result]+"' role='img'></span>";}).join("")+"</div>":"";
   tr.innerHTML=[
    "<td class='p-2.5 sm:p-3 text-center font-bold'><span class='standings-rank w-6 h-6 sm:w-7 sm:h-7 rounded-lg inline-flex items-center justify-center text-xs "+badgeClass+"'>"+(index+1)+"</span></td>",
    "<td class='p-2.5 sm:p-3 font-bold text-white'><div class='team-name'>"+escapeHtml(team.name||"—")+"</div>"+formMarkup+"</td>",
@@ -1801,7 +1988,7 @@ window.renderHighlights = function() {
             const players = Array.isArray(formation.players) ? formation.players : [];
             const rowDefs = [[0,1,2],[3,4,5],[6,7,8,9],[10]];
             const hasPlayers = players.some(player => String(player?.name || '').trim());
-            pitch.innerHTML = rowDefs.map(indices => `<div class="week-xi-row">${indices.map(index => {
+            pitch.innerHTML = rowDefs.map(indices => `<div class="week-xi-row ${indices.length === 4 ? 'week-xi-row-defense' : ''}">${indices.map(index => {
                 const player = players[index] || {}, name = String(player.name || '').trim(), role = WEEK_XI_POSITIONS[index].label;
                 const mark = index === 10 ? 'GK' : index < 3 ? 'F' : index < 6 ? 'M' : 'D';
                 return `<div class="week-xi-player"><span class="week-xi-kit" aria-hidden="true"><svg viewBox="0 0 50 46"><defs><linearGradient id="week-kit-${index}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0d889"/><stop offset=".48" stop-color="#c7a348"/><stop offset="1" stop-color="#816329"/></linearGradient></defs><path d="M17 4 22 1h6l5 3 7 3 8 9-6 5-5-4v25H13V17l-5 4-6-5 8-9z" fill="url(#week-kit-${index})" stroke="#f3dfaa" stroke-width="1.2" stroke-linejoin="round"/><path d="M21 2q4 7 8 0M15 18v22M35 18v22M8 9l5 5m24-5-5 5" fill="none" stroke="#fff2c7" stroke-opacity=".65" stroke-width="1.5"/><path d="M21 4q4 4 8 0" fill="none" stroke="#1a2b3a" stroke-width="1.5"/></svg><b>${mark}</b></span><strong title="${escapeHtml(name || role)}">${escapeHtml(name || role)}</strong><small>${escapeHtml(role)}</small></div>`;
@@ -1940,24 +2127,66 @@ window.renderHighlights = function() {
             return (Array.isArray(list) ? list : []).filter(item => !item?.manualName && normalizeArabicPlayerName(item?.name) === key).reduce((sum, item) => sum + Math.max(0, Number(item?.count) || 0), 0);
         }
 
+        function getPlayerComparisonStats(name) {
+            const team = findLeaderboardTeam(name), table = [...(window.appData?.teams || [])].sort((a,b) => (Number(b.points)||0)-(Number(a.points)||0) || (Number(b.goals)||0)-(Number(a.goals)||0));
+            const goals = getPlayerCount(window.appData?.scorers, name), assists = getPlayerCount(window.appData?.assists, name);
+            const motm = getPlayerCount(window.appData?.motm, name), yellow = getPlayerCount(window.appData?.yellowCards, name), red = getPlayerCount(window.appData?.redCards, name);
+            const key = normalizeArabicPlayerName(name);
+            const ownGoals = (window.appData?.matches || []).flatMap(match => Array.isArray(match.events) ? match.events : []).filter(event => event?.goalType === 'ownGoal' && !event.playerManual && normalizeArabicPlayerName(event.player) === key).length;
+            const rating = Math.max(0, Math.min(10, 5.5 + Math.min(goals,10)*.18 + Math.min(assists,10)*.14 + Math.min(motm,5)*.2 - yellow*.25 - red*.8 - ownGoals*.5));
+            return { name, team, goals, assists, motm, yellow, red, ownGoals, rating, rank:team ? table.findIndex(item => String(item.id) === String(team.id)) + 1 : 0 };
+        }
+
         window.showPlayerProfile = function(playerName, teamId) {
             const name = String(playerName || '').trim();
             const team = (window.appData?.teams || []).find(item => String(item.id) === String(teamId));
             if(!name || !team) return;
-            const table = [...(window.appData.teams || [])].sort((a,b) => (Number(b.points)||0)-(Number(a.points)||0) || (Number(b.goals)||0)-(Number(a.goals)||0));
-            const goals = getPlayerCount(window.appData.scorers, name), assists = getPlayerCount(window.appData.assists, name);
-            const motm = getPlayerCount(window.appData.motm, name), yellow = getPlayerCount(window.appData.yellowCards, name), red = getPlayerCount(window.appData.redCards, name);
-            const playerKey = normalizeArabicPlayerName(name);
-            const ownGoals = (window.appData.matches || []).flatMap(match => Array.isArray(match.events) ? match.events : []).filter(event => event?.goalType === 'ownGoal' && !event.playerManual && normalizeArabicPlayerName(event.player) === playerKey).length;
-            const rating = Math.max(0, Math.min(10, 5.5 + Math.min(goals, 10)*.18 + Math.min(assists, 10)*.14 + Math.min(motm, 5)*.2 - yellow*.25 - red*.8 - ownGoals*.5));
+            const stats = getPlayerComparisonStats(name), { goals, assists, motm, yellow, red, ownGoals, rating } = stats;
             const setText = (id, value) => { const el = document.getElementById(id); if(el) el.textContent = String(value); };
             setText('player-profile-title', name); setText('player-profile-team', team.name);
-            setText('player-profile-rank', `المركز ${table.findIndex(item => String(item.id) === String(teamId)) + 1} في ترتيب الدوري`);
-            setText('player-profile-team-rank', `${table.findIndex(item => String(item.id) === String(teamId)) + 1}`);
+            const teamRank = [...(window.appData.teams || [])].sort((a,b) => (Number(b.points)||0)-(Number(a.points)||0) || (Number(b.goals)||0)-(Number(a.goals)||0)).findIndex(item => String(item.id) === String(teamId)) + 1;
+            setText('player-profile-rank', `المركز ${teamRank} في ترتيب الدوري`);
+            setText('player-profile-team-rank', `${teamRank}`);
             setText('player-profile-goals', goals); setText('player-profile-assists', assists); setText('player-profile-motm', motm);
             setText('player-profile-yellow', yellow); setText('player-profile-red', red); setText('player-profile-own-goals', ownGoals); setText('player-profile-rating', rating.toFixed(1));
             const modal = document.getElementById('player-profile-modal'); modal?.classList.remove('hidden'); modal?.classList.add('flex');
         };
+
+        let comparisonSeedName = '';
+        window.openPlayerComparison = function(playerName) {
+            comparisonSeedName = String(playerName || '').trim();
+            window.closeModal('player-profile-modal');
+            window.switchTab('player-compare');
+            const first = document.getElementById('compare-player-a'), second = document.getElementById('compare-player-b');
+            if(first && comparisonSeedName) first.value = comparisonSeedName;
+            if(second && [...second.options].some(option => option.value !== comparisonSeedName && option.value)) second.value = [...second.options].find(option => option.value && option.value !== comparisonSeedName)?.value || '';
+            window.renderPlayerComparison();
+        };
+        window.renderPlayerComparison = function() {
+            const first = document.getElementById('compare-player-a'), second = document.getElementById('compare-player-b'), result = document.getElementById('player-comparison-result');
+            if(!first || !second || !result) return;
+            const names = getRosterPlayerNames(), makeOptions = selected => `<option value="">اختر لاعبًا</option>${names.map(name => `<option value="${escapeHtml(name)}" ${name === selected ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('')}`;
+            const aValue = first.value || comparisonSeedName, bValue = second.value;
+            first.innerHTML = makeOptions(aValue); second.innerHTML = makeOptions(bValue);
+            if(aValue && names.includes(aValue)) { first.value = aValue; if(aValue === comparisonSeedName) comparisonSeedName = ''; }
+            if(bValue && names.includes(bValue)) second.value = bValue;
+            if(names.length < 2) { result.innerHTML = '<div class="rounded-xl border border-slate-700 p-4 text-center text-xs text-gray-400">أضف لاعبين اثنين على الأقل في التشكيلات لبدء المقارنة.</div>'; return; }
+            if(!first.value || !second.value) { result.innerHTML = '<div class="rounded-xl border border-slate-700 p-5 text-center text-xs text-gray-400">اختر اللاعبين لعرض المقارنة.</div>'; return; }
+            if(first.value === second.value) { result.innerHTML = '<div class="rounded-xl border border-amber-500/20 p-4 text-center text-xs text-amber-200">اختر لاعبين مختلفين للمقارنة.</div>'; return; }
+            const a = getPlayerComparisonStats(first.value), b = getPlayerComparisonStats(second.value);
+            const metrics = [['الأهداف','goals'],['الأسيستات','assists'],['رجل الأسبوع','motm'],['الصفراء','yellow'],['الحمراء','red'],['الأهداف العكسية','ownGoals'],['ترتيب الفريق','rank']];
+            const playerHead = player => `<div class="comparison-duel-player"><span class="avatar"><i class="fa-solid fa-shirt"></i></span><span class="min-w-0 flex-1"><strong>${escapeHtml(player.name)}</strong><small>${escapeHtml(player.team?.name || 'الفريق غير محدد')}</small></span><span class="comparison-rating">${player.rating.toFixed(1)}<small>/10</small></span></div>`;
+            const metricRow = ([label,key]) => {
+                const left = key === 'rank' ? (a[key] || '—') : a[key], right = key === 'rank' ? (b[key] || '—') : b[key];
+                const max = Math.max(Number(a[key]) || 0, Number(b[key]) || 0, key === 'rank' ? 1 : 0);
+                const leftWidth = key === 'rank' ? (a[key] ? Math.max(8,100-(a[key]-1)*8) : 0) : max ? Math.max(0,Number(a[key])/max*100) : 0;
+                const rightWidth = key === 'rank' ? (b[key] ? Math.max(8,100-(b[key]-1)*8) : 0) : max ? Math.max(0,Number(b[key])/max*100) : 0;
+                return `<div class="comparison-duel-row"><span class="comparison-duel-value"><strong>${left}</strong><i class="comparison-track"><i style="width:${leftWidth}%"></i></i></span><span class="comparison-duel-label">${label}</span><span class="comparison-duel-value"><strong>${right}</strong><i class="comparison-track"><i style="width:${rightWidth}%"></i></i></span></div>`;
+            };
+            result.innerHTML = `<article class="comparison-card"><header class="comparison-duel-head">${playerHead(a)}${playerHead(b)}</header>${metrics.map(metricRow).join('')}</article><p class="mt-3 text-center text-[10px] text-gray-500">اللاعب الأول على اليسار • اللاعب الثاني على اليمين</p>`;
+        };
+
+        function renderPlayerComparisonOptions() { window.renderPlayerComparison(); }
 
         function findLeaderboardTeam(name) {
             const key = normalizeArabicPlayerName(name);
@@ -3451,6 +3680,7 @@ window.renderHighlights = function() {
             window.renderStandings();
             window.renderMatchesView();
             window.renderFormationsView();
+            renderPlayerComparisonOptions();
             window.renderWeekFormation();
             window.renderFeedbackView();
             window.renderGameRankings();
@@ -3461,6 +3691,160 @@ window.renderHighlights = function() {
             window.renderRankedList('reds-list', window.appData.redCards, 'بطاقات حمراء');
             window.renderPenaltiesView();
         }
+
+        let seasonFinaleAudioContext = null;
+        let seasonFinaleCloseTimer = null;
+        const seasonFinaleSeenInMemory = new Set();
+        const SEASON_FINALE_RIV_BASE64 = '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ZW50BQgABRj2KBzBGQAASMIECUNvbXBvbmVudAUIABAgAYABAgQEUGF0aAUDAAUYAABIQhkAAEhCBAlDb21wb25lbnQFDQAFGAAASEIZPQonQgQJQ29tcG9uZW50BQ0ABRg9CidCGQAASEIECUNvbXBvbmVudAUNABAgAYABAgQEUGF0aAUDAAUYheuRQRkAAEhCBAlDb21wb25lbnQFEQAFGAAASEIZheuRQQQJQ29tcG9uZW50BREABRgAAEhCGfYoHEEECUNvbXBvbmVudAURAAUY9igcQRkAAEhCBAlDb21wb25lbnQFEQAQIAGAAQIEBFBhdGgFAwAFGPYoXEEZAABIwgQJQ29tcG9uZW50BRYABRgAAEjCGfYoXEEECUNvbXBvbmVudAUWAAUYAABIwhmF67FBBAlDb21wb25lbnQFFgAFGIXrsUEZAABIwgQJQ29tcG9uZW50BRYAECABgAECBARQYXRoBQMABRj2KFzBGQAASEIECUNvbXBvbmVudAUbAAUYAABIQhn2KFzBBAlDb21wb25lbnQFGwAFGAAASEIZheuxwQQJQ29tcG9uZW50BRsABRiF67HBGQAASEIECUNvbXBvbmVudAUbABAgAYABAgQEUGF0aAUDAAUYPQo3QhkAAEjCBAlDb21wb25lbnQFIAAFGAAASMIZPQo3QgQJQ29tcG9uZW50BSAABRgAAEjCGQAASEIECUNvbXBvbmVudAUgAAUYPQo3whkAAEhCBAlDb21wb25lbnQFIAAFGAAASEIZPQo3wgQJQ29tcG9uZW50BSAABRgAAEhCGQAASMIECUNvbXBvbmVudAUgABQEBkZpbGwgMQUDABIl/////wQJQ29tcG9uZW50BScAAw4AwsW+BAlsaWdodG5pbmcFAgAQIAEEBFBhdGgFKQAFGClcicEZAABIQgQJQ29tcG9uZW50BSoABRgK19vABAlDb21wb25lbnQFKgAFGJqZ48EECUNvbXBvbmVudAUqAAUYAACewRkAAEjCBAlDb21wb25lbnQFKgAFGJqZ00EZAABIwgQJQ29tcG9uZW50BSoABRgzM5tAGQAASMEECUNvbXBvbmVudAUqAAUYmpnjQRkAAEjBBAlDb21wb25lbnQFKgAFGK5HicEZAABIQgQJQ29tcG9uZW50BSoAFAQGRmlsbCAxBSkAEiX/////BAlDb21wb25lbnQFMwADDgDCxb4EDWljb25fZ2FtZV9kZXYFAgAQIAEEBFBhdGgFNQAFGOxRhUEZKVyFwQQJQ29tcG9uZW50BTYABRjsUYXBGSlchcEECUNvbXBvbmVudAU2AAUY7FGFwRkAAEjCBAlDb21wb25lbnQFNgAFGOxRhUEZAABIwgQJQ29tcG9uZW50BTYAECABgAECBARQYXRoBTUABRjsUYVBGSlchUEECUNvbXBvbmVudAU7AAUY7FGFwRkpXIVBBAlDb21wb25lbnQFOwAFGOxRhcEZAABIQgQJQ29tcG9uZW50BTsABRjsUYVBGQAASEIECUNvbXBvbmVudAU7ABAgAYABAgQEUGF0aAU1AAUY4fpHQhkpXIVBBAlDb21wb25lbnQFQAAFGOH6R0IZrkeFwQQJQ29tcG9uZW50BUAABRjsUYVBGa5HhcEECUNvbXBvbmVudAVAAAUY7FGFQRkpXIVBBAlDb21wb25lbnQFQAAQIAGAAQIEBFBhdGgFNQAFGOxRhcEZKVyFQQQJQ29tcG9uZW50BUUABRjsUYXBGa5HhcEECUNvbXBvbmVudAVFAAUY4fpHwhmuR4XBBAlDb21wb25lbnQFRQAFGOH6R8IZKVyFQQQJQ29tcG9uZW50BUUAECABgAECBARQYXRoBTUABlXNzNxAVtsPSUBXzczcQBgK16O7GQAASMEECUNvbXBvbmVudAVKAAZU2w/Jv1XNzNxAVtsPyT9XzczcQBh7FEjBBAlDb21wb25lbnQFSgAGVNsPSUBVzczcQFfNzNxAGArXo7sZAABIQQQJQ29tcG9uZW50BUoABlTbD8k/Vc3M3EBW2w/Jv1fNzNxAGIXrR0EECUNvbXBvbmVudAVKABQEBkZpbGwgMQU1ABIl/////wQJQ29tcG9uZW50BU8AAw4AwsW+BBVpY29uX3Byb2R1Y3RfZGVzaWduZXIFAgAQIAEEBFBhdGgFUQAFGAAASMIZcT1aQQQJQ29tcG9uZW50BVIABRgAAEjCGXsUWsEECUNvbXBvbmVudAVSAAUYCte1wRl7FFrBBAlDb21wb25lbnQFUgAFGArXtcEZcT1aQQQJQ29tcG9uZW50BVIAECABgAECBARQYXRoBVEABlbbD8m/V8P18EAYCte1wRmkcBHCBAlDb21wb25lbnQFVwAGVcP18EBW2w9JQFfD9fBAGKRwEcIZAABIwgQJQ29tcG9uZW50BVcABlTbD8m/VcP18EBW2w/JP1fD9fBAGAAASMIZpHARwgQJQ29tcG9uZW50BVcABlTbD0lAVcP18EBXw/XwQBikcBHCGY/CtcEECUNvbXBvbmVudAVXAAZU2w/JP1XD9fBAGI/CtcEZpHARwgQJQ29tcG9uZW50BVcAECABgAECBARQYXRoBVEABRhxPVpBGXE9WkEECUNvbXBvbmVudAVdAAYYcT1aQRl7FFrBBAlDb21wb25lbnQFXQAGGHsUWsEZexRawQQJQ29tcG9uZW50BV0ABhh7FFrBGXE9WkEECUNvbXBvbmVudAVdABAgAYABAgQEUGF0aAVRAAUYAABIQhlxPVpBBAlDb21wb25lbnQFYgAGGAAASEIZexRawQQJQ29tcG9uZW50BWIABhgK17VBGXsUWsEECUNvbXBvbmVudAViAAYYCte1QRlxPVpBBAlDb21wb25lbnQFYgAQIAGAAQIEBFBhdGgFUQAFGAAASEIZAABIQgQJQ29tcG9uZW50BWcABhgAAEhCGQrXtUEECUNvbXBvbmVudAVnAAYYCte1QRkK17VBBAlDb21wb25lbnQFZwAGGArXtUEZAABIQgQJQ29tcG9uZW50BWcAECABgAECBARQYXRoBVEABRgAAEhCGQrXtcEECUNvbXBvbmVudAVsAAYYAABIQhkAAEjCBAlDb21wb25lbnQFbAAGGHE9WsEZAABIwgQJQ29tcG9uZW50BWwABhhxPVrBGQrXtcEECUNvbXBvbmVudAVsABAgAYABAgQEUGF0aAVRAAUYAABIwhkK17VBBAlDb21wb25lbnQFcQAGGAAASMIZAABIQgQJQ29tcG9uZW50BXEABhhxPVpBGQAASEIECUNvbXBvbmVudAVxAAYYcT1aQRkK17VBBAlDb21wb25lbnQFcQAUBAZGaWxsIDEFUQASJf////8ECUNvbXBvbmVudAV2AAMOAMLFvgQNaWNvbl9hbmltYXRvcgUCABAgAQQEUGF0aAV4AAUZAABIQgQJQ29tcG9uZW50BXkABRgAAEjCBAlDb21wb25lbnQFeQAFGQAASMIECUNvbXBvbmVudAV5AAUYAABIQgQJQ29tcG9uZW50BXkAFAQGRmlsbCAxBXgAEiX/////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';
+        let seasonFinaleWhistleTimer = null;
+        let seasonFinaleRiveInstance = null;
+        let seasonFinaleRivePromise = null;
+        let seasonFinaleResizeObserver = null;
+        let seasonFinaleRunId = 0;
+        function loadSeasonFinaleRiveRuntime() {
+            if(window.rive?.Rive) return Promise.resolve(window.rive);
+            if(seasonFinaleRivePromise) return seasonFinaleRivePromise;
+            seasonFinaleRivePromise = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/@rive-app/webgl2@2.44.0';
+                script.async = true;
+                script.onload = () => window.rive?.Rive ? resolve(window.rive) : reject(new Error('Rive runtime unavailable'));
+                script.onerror = () => reject(new Error('Rive runtime could not be loaded'));
+                document.head.appendChild(script);
+            }).catch(error => { seasonFinaleRivePromise = null; throw error; });
+            return seasonFinaleRivePromise;
+        }
+        function decodeSeasonFinaleRive() {
+            const binary = atob(SEASON_FINALE_RIV_BASE64);
+            const bytes = new Uint8Array(binary.length);
+            for(let i=0; i<binary.length; i++) bytes[i] = binary.charCodeAt(i);
+            return bytes.buffer;
+        }
+        function scheduleSeasonFinaleSoundAndCopy(overlay, instance, delayCopy) {
+            seasonFinaleWhistleTimer = setTimeout(() => window.playSeasonFinaleWhistle(), 760);
+            seasonFinaleCloseTimer = setTimeout(() => overlay.classList.add('is-hit'), delayCopy);
+            setTimeout(() => document.querySelector('.finale-continue')?.focus({ preventScroll:true }), delayCopy + 180);
+            if(instance) setTimeout(() => { if(seasonFinaleRiveInstance === instance) instance.pause(); }, 4300);
+        }
+        function startSeasonFinaleRive(overlay) {
+            const runId = ++seasonFinaleRunId;
+            const fallback = error => {
+                if(error) console.warn('Rive finale fallback:', error);
+                if(runId !== seasonFinaleRunId || !overlay.classList.contains('is-visible')) return;
+                overlay.classList.remove('has-rive');
+                overlay.classList.add('is-playing');
+                scheduleSeasonFinaleSoundAndCopy(overlay, null, 2050);
+            };
+            if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { fallback(); return; }
+            loadSeasonFinaleRiveRuntime().then(api => new Promise((resolve, reject) => {
+                let instance = null;
+                try {
+                    instance = new api.Rive({
+                        buffer: decodeSeasonFinaleRive(),
+                        canvas: document.getElementById('season-finale-rive'),
+                        stateMachine: 'Season Finale',
+                        autoplay: true,
+                        autoBind: true,
+                        layout: new api.Layout({ fit: api.Fit.Cover, alignment: api.Alignment.Center }),
+                        onLoad: () => resolve(instance),
+                        onLoadError: error => reject(error || new Error('The Rive finale file failed to load'))
+                    });
+                } catch(error) { reject(error); }
+            })).then(instance => {
+                if(runId !== seasonFinaleRunId || !overlay.classList.contains('is-visible')) { instance?.cleanup?.(); return; }
+                if(!instance) throw new Error('Rive finale did not initialize');
+                seasonFinaleRiveInstance = instance;
+                overlay.classList.add('has-rive','is-playing');
+                instance.resizeDrawingSurfaceToCanvas();
+                if('ResizeObserver' in window) {
+                    seasonFinaleResizeObserver = new ResizeObserver(() => instance.resizeDrawingSurfaceToCanvas());
+                    seasonFinaleResizeObserver.observe(document.getElementById('season-finale-rive'));
+                }
+                scheduleSeasonFinaleSoundAndCopy(overlay, instance, 2920);
+            }).catch(fallback);
+        }
+        function seasonFinaleVisitKey() { return `eliteLeagueSeasonFinaleSeen_${String(window.appData?.seasonFinaleId || '')}`; }
+        async function seasonFinaleWhistle() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if(!AudioContextClass) return Promise.reject(new Error('Web Audio unavailable'));
+            try {
+                seasonFinaleAudioContext ||= new AudioContextClass();
+                const context = seasonFinaleAudioContext;
+                if(context.state === 'suspended') await context.resume();
+                if(context.state !== 'running') throw new Error('Audio needs a user gesture');
+                const now = context.currentTime + .03;
+                const master = context.createGain();
+                const filter = context.createBiquadFilter();
+                filter.type = 'highpass'; filter.frequency.value = 1250; filter.Q.value = .6;
+                master.gain.setValueAtTime(.0001, now);
+                master.gain.exponentialRampToValueAtTime(.16, now + .08);
+                master.gain.setValueAtTime(.13, now + .78);
+                master.gain.exponentialRampToValueAtTime(.0001, now + 1.22);
+                filter.connect(master); master.connect(context.destination);
+                [0, 9].forEach((detune, index) => {
+                    const tone = context.createOscillator(); tone.type = 'sawtooth'; tone.detune.value = detune;
+                    tone.frequency.setValueAtTime(index ? 2520 : 2470, now);
+                    tone.frequency.exponentialRampToValueAtTime(index ? 2070 : 2010, now + .55);
+                    tone.frequency.exponentialRampToValueAtTime(index ? 2380 : 2310, now + 1.17);
+                    tone.connect(filter); tone.start(now); tone.stop(now + 1.24);
+                });
+                return true;
+            } catch(error) { return Promise.reject(error); }
+        }
+
+        window.playSeasonFinaleWhistle = function() {
+            seasonFinaleWhistle().then(() => {
+                const button = document.getElementById('finale-sound-button');
+                if(button) button.innerHTML = '<i class="fa-solid fa-volume-high"></i> إعادة الصافرة';
+            }).catch(() => {
+                const button = document.getElementById('finale-sound-button');
+                if(button) button.textContent = 'الصوت غير متاح في هذا المتصفح';
+            });
+        };
+
+        window.closeSeasonFinale = function() {
+            const overlay = document.getElementById('season-finale');
+            if(!overlay) return;
+            clearTimeout(seasonFinaleCloseTimer);
+            clearTimeout(seasonFinaleWhistleTimer);
+            seasonFinaleRunId++;
+            seasonFinaleResizeObserver?.disconnect();
+            seasonFinaleResizeObserver = null;
+            seasonFinaleRiveInstance?.cleanup?.();
+            seasonFinaleRiveInstance = null;
+            overlay.classList.remove('has-rive', 'is-visible', 'is-playing', 'is-hit');
+            overlay.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        };
+
+        function maybeShowSeasonFinale() {
+            if(!window.appData?.seasonFinaleActive || !window.appData?.seasonFinaleId || isAdminAuthenticated) return;
+            const overlay = document.getElementById('season-finale');
+            if(!overlay) return;
+            const visitKey = seasonFinaleVisitKey();
+            if(seasonFinaleSeenInMemory.has(visitKey)) return;
+            try { if(localStorage.getItem(visitKey)) return; localStorage.setItem(visitKey, '1'); } catch(_) {}
+            seasonFinaleSeenInMemory.add(visitKey);
+            const winner = [...(window.appData.teams || [])].sort((a,b) => (Number(b.points)||0)-(Number(a.points)||0) || (Number(b.goals)||0)-(Number(a.goals)||0))[0];
+            const champion = document.getElementById('finale-champion');
+            if(champion && winner?.name) { champion.querySelector('span').textContent = `Ø¨Ø·Ù„ Ø§Ù„Ù…ÙˆØ³Ù… Â· ${winner.name}`; champion.classList.remove('hidden'); }
+            overlay.classList.add('is-visible');
+            overlay.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            requestAnimationFrame(() => startSeasonFinaleRive(overlay));
+        }
+
+        window.toggleSeasonFinale = function() {
+            if(!isAdminAuthenticated) { alert('سجّل دخول الأدمن لتفعيل خاتمة الموسم.'); return; }
+            if(window.appData.seasonFinaleActive) {
+                if(!confirm('إيقاف ظهور خاتمة الموسم للزوار؟')) return;
+                window.appData.seasonFinaleActive = false;
+            } else {
+                window.appData.seasonFinaleActive = true;
+                window.appData.seasonFinaleId = `finale-${Date.now()}`;
+            }
+            window.renderAdminMatches();
+        };
 
         onValue(dbRef, (snapshot) => {
             const data = snapshot.val();
@@ -3478,6 +3862,7 @@ window.renderHighlights = function() {
             }
             normalizeAppPlayerNamesToRoster();
             window.renderAllViews();
+            maybeShowSeasonFinale();
         });
 
         window.saveAdminChanges = function() {
@@ -4046,6 +4431,7 @@ window.renderHighlights = function() {
         initShortsFeature();
 
         window.switchTab = function(tab) {
+            document.body.dataset.activeTab = tab;
             if (tab !== 'game') endLeagueQuizForLeaving();
             document.body.classList.toggle('shorts-mode', tab === 'shorts');
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active', 'text-white'));
@@ -4059,6 +4445,8 @@ window.renderHighlights = function() {
                 btn.classList.remove('text-gray-400');
                 view.classList.remove('hidden');
                 markTabVisited(tab);
+                const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                btn.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
             }
             window.renderAllViews();
             if(tab === 'shorts') window.activateShortsView({ userGesture: true }); else window.pauseShortsFeed();
@@ -4184,6 +4572,9 @@ window.renderHighlights = function() {
             const container = document.getElementById('admin-matches-list');
             if(!container) return;
             container.innerHTML = '';
+
+            const finaleControl = document.getElementById('admin-season-finale-control');
+            if(finaleControl) finaleControl.innerHTML = `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-amber-500/20 bg-amber-500/[.045] px-3 py-2.5"><div><strong class="block text-xs text-amber-200">خاتمة الموسم السينمائية</strong><span class="text-[10px] text-gray-400">تظهر للزوار مرة واحدة عند تفعيلها، مع صافرة وركلة الكرة.</span></div><button type="button" onclick="window.toggleSeasonFinale()" class="shrink-0 rounded-lg border ${window.appData.seasonFinaleActive ? 'border-red-400/30 bg-red-400/10 text-red-200' : 'border-amber-400/35 bg-amber-400/10 text-amber-100'} px-3 py-2 text-[10px] font-black">${window.appData.seasonFinaleActive ? 'إيقاف الخاتمة' : 'إعلان نهاية الموسم'}</button></div>`;
 
             const teams = window.appData.teams || [];
             const matches = window.appData.matches || [];
@@ -4766,8 +5157,1228 @@ window.renderHighlights = function() {
         refreshPenaltyPlayerUI();
         markTabVisited('standings');
         updateTabNotificationDots();
-        showLatestUpdatesOnEntry();
     </script>
+    <script>
+        // ===== VORDO-STYLE PLATFORMER GAME =====
+        const VordoGame = (function() {
+            // Game constants
+            const GRAVITY = 0.35;
+            const JUMP_FORCE = -11.5;
+            const MOVE_SPEED = 4.5;
+            const PLATFORM_WIDTH_MIN = 60;
+            const PLATFORM_WIDTH_MAX = 120;
+            const PLATFORM_GAP_BASE = 140;
+            const PLATFORM_GAP_MIN = 80;
+            const SCROLL_THRESHOLD = 300;
+            const CANVAS_W = 360;
+            const CANVAS_H = 640;
+
+            // Game state
+            let canvas = null;
+            let ctx = null;
+            let animationId = null;
+            let score = 0;
+            let highScore = parseInt(localStorage.getItem('vordoHighScore')) || 0;
+            let gameActive = false;
+            let gameOver = false;
+            let newHighScore = false;
+            let screenShake = 0;
+            let particles = [];
+            let screenFlash = 0;
+
+            // Audio context for sound effects
+            let audioCtx = null;
+            let muted = localStorage.getItem('vordoMuted') === '1';
+
+            // Player
+            const player = {
+                x: CANVAS_W / 2,
+                y: CANVAS_H - 100,
+                w: 36,
+                h: 36,
+                vy: 0,
+                onGround: false,
+                radius: 18,
+                isCircle: true,
+                rotation: 0,
+                trail: []
+            };
+
+            // Platforms
+            let platforms = [];
+            let cameraY = 0;
+            let worldTop = 0;
+            let difficulty = 1;
+            let lastPlatformY = CANVAS_H - 50;
+
+            // Colors (gold theme)
+            const COLORS = {
+                bg: '#070b19',
+                bgDark: '#040712',
+                gold: '#d4b15f',
+                goldLight: '#f0d9a5',
+                goldGlow: 'rgba(212, 177, 95, 0.4)',
+                goldDim: 'rgba(212, 177, 95, 0.15)',
+                white: '#f8fafc',
+                whiteDim: 'rgba(248, 250, 252, 0.6)',
+                red: '#ef4444',
+                redGlow: 'rgba(239, 68, 68, 0.5)',
+                platform: '#1e293b',
+                platformEdge: '#334155',
+                platformBroken: '#475569',
+                text: '#f1f5f9',
+                textDim: '#94a3b8',
+                particleGold: '#fde047',
+                particleWhite: '#fff'
+            };
+
+            // Initialize audio
+            function initAudio() {
+                if (audioCtx) return;
+                try {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    audioCtx = null;
+                }
+            }
+
+            // Sound effects using Web Audio API
+            function playSfx(type) {
+                if (muted || !audioCtx) return;
+                try {
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+                    const now = audioCtx.currentTime;
+
+                    switch(type) {
+                        case 'jump': {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(320, now);
+                            osc.frequency.exponentialRampToValueAtTime(180, now + 0.12);
+                            gain.gain.setValueAtTime(0.15, now);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                            osc.connect(gain).connect(audioCtx.destination);
+                            osc.start(now);
+                            osc.stop(now + 0.15);
+                            break;
+                        }
+                        case 'land': {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(220, now);
+                            osc.frequency.exponentialRampToValueAtTime(110, now + 0.08);
+                            gain.gain.setValueAtTime(0.18, now);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                            osc.connect(gain).connect(audioCtx.destination);
+                            osc.start(now);
+                            osc.stop(now + 0.1);
+                            break;
+                        }
+                        case 'break': {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.type = 'square';
+                            osc.frequency.setValueAtTime(400, now);
+                            osc.frequency.exponentialRampToValueAtTime(80, now + 0.15);
+                            gain.gain.setValueAtTime(0.12, now);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                            osc.connect(gain).connect(audioCtx.destination);
+                            osc.start(now);
+                            osc.stop(now + 0.15);
+                            // Noise burst
+                            const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.08, audioCtx.sampleRate);
+                            const data = buffer.getChannelData(0);
+                            for (let i = 0; i < data.length; i++) {
+                                data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2);
+                            }
+                            const noise = audioCtx.createBufferSource();
+                            const filter = audioCtx.createBiquadFilter();
+                            const ngain = audioCtx.createGain();
+                            noise.buffer = buffer;
+                            filter.type = 'highpass';
+                            filter.frequency.value = 800;
+                            ngain.gain.setValueAtTime(0.08, now);
+                            ngain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                            noise.connect(filter).connect(ngain).connect(audioCtx.destination);
+                            noise.start(now);
+                            break;
+                        }
+                        case 'gameover': {
+                            // Descending tone
+                            [260, 220, 180, 140].forEach((f, i) => {
+                                const osc = audioCtx.createOscillator();
+                                const gain = audioCtx.createGain();
+                                osc.type = 'sawtooth';
+                                osc.frequency.value = f;
+                                gain.gain.setValueAtTime(0.1, now + i * 0.12);
+                                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.25);
+                                osc.connect(gain).connect(audioCtx.destination);
+                                osc.start(now + i * 0.12);
+                                osc.stop(now + i * 0.12 + 0.3);
+                            });
+                            break;
+                        }
+                        case 'highscore': {
+                            // Ascending celebratory tones
+                            [523, 659, 784, 1047, 1319].forEach((f, i) => {
+                                const osc = audioCtx.createOscillator();
+                                const gain = audioCtx.createGain();
+                                osc.type = 'triangle';
+                                osc.frequency.value = f;
+                                gain.gain.setValueAtTime(0.12, now + i * 0.07);
+                                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.2);
+                                osc.connect(gain).connect(audioCtx.destination);
+                                osc.start(now + i * 0.07);
+                                osc.stop(now + i * 0.07 + 0.25);
+                            });
+                            break;
+                        }
+                        case 'click': {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.value = 800;
+                            gain.gain.setValueAtTime(0.06, now);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                            osc.connect(gain).connect(audioCtx.destination);
+                            osc.start(now);
+                            osc.stop(now + 0.05);
+                            break;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Audio error:', e);
+                }
+            }
+
+            // Toggle mute
+            window.toggleVordoMute = function() {
+                muted = !muted;
+                localStorage.setItem('vordoMuted', muted ? '1' : '0');
+                const btn = document.getElementById('vordo-mute-btn');
+                if (btn) btn.textContent = muted ? '🔇' : '🔊';
+                if (!muted) playSfx('click');
+            };
+
+            // Create particle
+            function createParticle(x, y, color, count = 8) {
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+                    const speed = 2 + Math.random() * 5;
+                    particles.push({
+                        x, y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 2,
+                        life: 1,
+                        decay: 0.015 + Math.random() * 0.015,
+                        size: 3 + Math.random() * 4,
+                        color,
+                        rotation: Math.random() * Math.PI * 2,
+                        rotSpeed: (Math.random() - 0.5) * 0.2
+                    });
+                }
+            }
+
+            // Generate initial platforms
+            function generatePlatforms() {
+                platforms = [];
+                lastPlatformY = CANVAS_H - 50;
+
+                // Starting platform (unbreakable)
+                platforms.push({
+                    x: CANVAS_W / 2 - 60,
+                    y: lastPlatformY,
+                    w: 120,
+                    h: 16,
+                    broken: false,
+                    unbreakable: true,
+                    brokenTimer: 0,
+                    color: COLORS.gold
+                });
+
+                // Generate upward platforms
+                for (let i = 0; i < 15; i++) {
+                    addPlatformAbove();
+                }
+            }
+
+            function addPlatformAbove() {
+                const gap = Math.max(PLATFORM_GAP_MIN, PLATFORM_GAP_BASE - difficulty * 2);
+                const w = PLATFORM_WIDTH_MIN + Math.random() * (PLATFORM_WIDTH_MAX - PLATFORM_WIDTH_MIN);
+                const maxX = CANVAS_W - w - 20;
+                const x = 20 + Math.random() * maxX;
+
+                lastPlatformY -= gap;
+
+                // Chance for moving platform at higher difficulty
+                const moving = difficulty > 3 && Math.random() < 0.2;
+                const moveDir = moving ? (Math.random() < 0.5 ? -1 : 1) : 0;
+                const moveRange = moving ? 60 + Math.random() * 40 : 0;
+                const moveSpeed = moving ? 0.5 + Math.random() * 0.5 : 0;
+                const moveStart = Math.random() * Math.PI * 2;
+
+                platforms.push({
+                    x, y: lastPlatformY,
+                    w, h: 14,
+                    broken: false,
+                    unbreakable: false,
+                    brokenTimer: 0,
+                    color: moving ? '#8b7355' : COLORS.platform,
+                    edgeColor: moving ? COLORS.gold : COLORS.platformEdge,
+                    moving,
+                    moveDir,
+                    moveRange,
+                    moveSpeed,
+                    movePhase: moveStart,
+                    originalX: x
+                });
+
+                worldTop = Math.min(worldTop, lastPlatformY);
+            }
+
+            // Initialize game
+            function init() {
+                canvas = document.createElement('canvas');
+                canvas.width = CANVAS_W;
+                canvas.height = CANVAS_H;
+                canvas.style.width = '100%';
+                canvas.style.height = '100%';
+                canvas.style.display = 'block';
+                ctx = canvas.getContext('2d');
+
+                const container = document.getElementById('game-canvas');
+                if (container) {
+                    container.innerHTML = '';
+                    container.appendChild(canvas);
+                }
+
+                initAudio();
+                generatePlatforms();
+                resetPlayer();
+            }
+
+            function resetPlayer() {
+                player.x = CANVAS_W / 2;
+                player.y = CANVAS_H - 100;
+                player.vy = 0;
+                player.onGround = false;
+                player.rotation = 0;
+                player.trail = [];
+                cameraY = 0;
+            }
+
+            // Input handling
+            let keys = { left: false, right: false, jump: false };
+            let touchStartX = 0;
+
+            function handleKeyDown(e) {
+                if (!gameActive || gameOver) return;
+                if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+                if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+                if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                    e.preventDefault();
+                    keys.jump = true;
+                    tryJump();
+                }
+            }
+
+            function handleKeyUp(e) {
+                if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+                if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+                if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.jump = false;
+            }
+
+            function tryJump() {
+                if (player.onGround) {
+                    player.vy = JUMP_FORCE;
+                    player.onGround = false;
+                    playSfx('jump');
+                    createParticle(player.x + player.w/2, player.y + player.h, COLORS.gold, 6);
+                }
+            }
+
+            // Touch controls
+            function handleTouchStart(e) {
+                if (!gameActive || gameOver) return;
+                const touch = e.touches[0];
+                touchStartX = touch.clientX;
+                const rect = canvas.getBoundingClientRect();
+                const canvasX = touch.clientX - rect.left;
+                const canvasY = touch.clientY - rect.top;
+
+                // Tap on lower half = jump, sides = move
+                if (canvasY > CANVAS_H * 0.6) {
+                    keys.jump = true;
+                    tryJump();
+                } else if (canvasX < CANVAS_W / 2) {
+                    keys.left = true;
+                } else {
+                    keys.right = true;
+                }
+            }
+
+            function handleTouchMove(e) {
+                if (!gameActive || gameOver) return;
+                const touch = e.touches[0];
+                const rect = canvas.getBoundingClientRect();
+                const canvasX = touch.clientX - rect.left;
+
+                if (canvasX < CANVAS_W / 2) {
+                    keys.left = true;
+                    keys.right = false;
+                } else {
+                    keys.right = true;
+                    keys.left = false;
+                }
+            }
+
+            function handleTouchEnd(e) {
+                keys.left = false;
+                keys.right = false;
+                keys.jump = false;
+            }
+
+            // Mouse controls (desktop click/tap)
+            function handleMouseDown(e) {
+                if (!gameActive || gameOver) return;
+                const rect = canvas.getBoundingClientRect();
+                const canvasX = e.clientX - rect.left;
+                const canvasY = e.clientY - rect.top;
+
+                if (canvasY > CANVAS_H * 0.6) {
+                    keys.jump = true;
+                    tryJump();
+                } else if (canvasX < CANVAS_W / 2) {
+                    keys.left = true;
+                } else {
+                    keys.right = true;
+                }
+            }
+
+            function handleMouseUp(e) {
+                keys.left = false;
+                keys.right = false;
+                keys.jump = false;
+            }
+
+            // Update game state
+            function update() {
+                if (!gameActive || gameOver) return;
+
+                // Update difficulty based on score
+                difficulty = 1 + Math.floor(score / 500);
+
+                // Player horizontal movement
+                if (keys.left) player.x -= MOVE_SPEED;
+                if (keys.right) player.x += MOVE_SPEED;
+
+                // Wrap around horizontally
+                if (player.x < -player.w) player.x = CANVAS_W;
+                if (player.x > CANVAS_W) player.x = -player.w;
+
+                // Apply gravity
+                player.vy += GRAVITY;
+                player.vy = Math.min(player.vy, 18); // Terminal velocity
+                player.y += player.vy;
+
+                // Update trail
+                player.trail.unshift({ x: player.x + player.w/2, y: player.y + player.h/2, life: 1 });
+                if (player.trail.length > 12) player.trail.pop();
+                player.trail.forEach(t => t.life -= 0.08);
+                player.trail = player.trail.filter(t => t.life > 0);
+
+                // Rotate player based on movement
+                const targetRot = (keys.right ? 0.1 : 0) + (keys.left ? -0.1 : 0);
+                player.rotation += (targetRot - player.rotation) * 0.15;
+
+                // Platform collision
+                player.onGround = false;
+                platforms.forEach((plat, i) => {
+                    // Update moving platforms
+                    if (plat.moving) {
+                        plat.movePhase += plat.moveSpeed * 0.02;
+                        plat.x = plat.originalX + Math.sin(plat.movePhase) * plat.moveRange;
+                        plat.x = Math.max(10, Math.min(CANVAS_W - plat.w - 10, plat.x));
+                    }
+
+                    // Check collision - player falling down onto platform
+                    if (player.vy > 0 &&
+                        player.x + player.w * 0.3 < plat.x + plat.w &&
+                        player.x + player.w * 0.7 > plat.x &&
+                        player.y + player.h >= plat.y &&
+                        player.y + player.h - player.vy <= plat.y + plat.h) {
+
+                        player.y = plat.y - player.h;
+                        player.vy = 0;
+                        player.onGround = true;
+
+                        // Handle platform breaking
+                        if (!plat.unbreakable && !plat.broken) {
+                            plat.broken = true;
+                            plat.brokenTimer = 0;
+                            playSfx('break');
+                            screenShake = 6;
+                            createParticle(player.x + player.w/2, plat.y, COLORS.gold, 12);
+                            createParticle(player.x + player.w/2, plat.y, COLORS.white, 8);
+
+                            // Score increase
+                            score += 10 * difficulty;
+                            updateScoreDisplay();
+                        } else if (!plat.unbreakable && plat.broken) {
+                            // Already broken - fall through but small bounce
+                            player.vy = -3;
+                            playSfx('land');
+                        } else {
+                            playSfx('land');
+                        }
+                    }
+                });
+
+                // Camera follow (scroll up when player goes high)
+                const targetCameraY = Math.max(0, player.y - SCROLL_THRESHOLD);
+                if (targetCameraY > cameraY) {
+                    cameraY = targetCameraY;
+                    // Score based on height climbed
+                    const newScore = Math.floor(cameraY / 10);
+                    if (newScore > score) {
+                        score = newScore;
+                        updateScoreDisplay();
+                    }
+                }
+
+                // Generate new platforms above
+                while (lastPlatformY > cameraY - CANVAS_H) {
+                    addPlatformAbove();
+                }
+
+                // Remove platforms far below
+                platforms = platforms.filter(p => p.y < cameraY + CANVAS_H + 100);
+
+                // Check game over (fell off screen)
+                if (player.y > cameraY + CANVAS_H + 50) {
+                    triggerGameOver();
+                }
+
+                // Update particles
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.15; // gravity on particles
+                    p.life -= p.decay;
+                    p.rotation += p.rotSpeed;
+                });
+                particles = particles.filter(p => p.life > 0);
+
+                // Screen shake decay
+                if (screenShake > 0) screenShake *= 0.9;
+                if (screenFlash > 0) screenFlash *= 0.9;
+            }
+
+            function updateScoreDisplay() {
+                const el = document.getElementById('score-display');
+                if (el) el.innerText = score;
+            }
+
+            function triggerGameOver() {
+                gameActive = false;
+                gameOver = true;
+                playSfx('gameover');
+                screenShake = 15;
+                screenFlash = 1;
+
+                // Check high score
+                if (score > highScore) {
+                    highScore = score;
+                    newHighScore = true;
+                    localStorage.setItem('vordoHighScore', highScore.toString());
+                    playSfx('highscore');
+                    createParticle(CANVAS_W / 2, CANVAS_H / 2, COLORS.gold, 30);
+                    createParticle(CANVAS_W / 2, CANVAS_H / 2, COLORS.particleWhite, 20);
+                } else {
+                    newHighScore = false;
+                }
+
+                // Show game over overlay
+                setTimeout(() => {
+                    const overlay = document.getElementById('game-overlay');
+                    const overText = document.getElementById('game-over-text');
+                    const scoreText = document.getElementById('game-score-text');
+
+                    if (overlay) overlay.classList.remove('hidden');
+                    if (overText) {
+                        overText.textContent = newHighScore ? '🏆 رقم قياسي جديد!' : 'خسرت!';
+                        overText.style.color = newHighScore ? COLORS.gold : COLORS.red;
+                    }
+                    if (scoreText) {
+                        scoreText.innerHTML = `النتيجة: <span style="color:${COLORS.gold}">${score}</span> | أفضل نتيجة: <span style="color:${COLORS.goldLight}">${highScore}</span>`;
+                    }
+                }, 500);
+            }
+
+            // Render
+            function render() {
+                if (!ctx || !canvas) return;
+
+                // Clear with screen shake
+                ctx.save();
+                if (screenShake > 0.5) {
+                    ctx.translate(
+                        (Math.random() - 0.5) * screenShake,
+                        (Math.random() - 0.5) * screenShake
+                    );
+                }
+
+                // Background
+                const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+                grad.addColorStop(0, COLORS.bgDark);
+                grad.addColorStop(0.5, COLORS.bg);
+                grad.addColorStop(1, '#0a1226');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+                // Screen flash on game over
+                if (screenFlash > 0.1) {
+                    ctx.fillStyle = `rgba(239, 68, 68, ${screenFlash * 0.3})`;
+                    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+                }
+
+                // Stars/background particles
+                ctx.fillStyle = COLORS.goldDim;
+                for (let i = 0; i < 30; i++) {
+                    const x = (i * 97 + cameraY * 0.3) % CANVAS_W;
+                    const y = (i * 131 + cameraY * 0.5) % CANVAS_H;
+                    const size = 1 + (i % 3);
+                    ctx.globalAlpha = 0.3 + 0.2 * Math.sin(Date.now() * 0.001 + i);
+                    ctx.fillRect(x, y, size, size);
+                }
+                ctx.globalAlpha = 1;
+
+                // Gold glow lines at intervals
+                ctx.strokeStyle = COLORS.goldDim;
+                ctx.lineWidth = 1;
+                for (let y = -cameraY % 100; y < CANVAS_H; y += 100) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(CANVAS_W, y);
+                    ctx.stroke();
+                }
+
+                // Render platforms
+                platforms.forEach(plat => {
+                    const drawY = plat.y - cameraY;
+                    if (drawY > CANVAS_H + 20 || drawY < -20) return;
+
+                    ctx.save();
+
+                    if (plat.broken && !plat.unbreakable) {
+                        // Broken platform - crumbling effect
+                        const breakProgress = Math.min(1, plat.brokenTimer / 60);
+                        ctx.globalAlpha = 1 - breakProgress * 0.7;
+                        ctx.fillStyle = COLORS.platformBroken;
+                    } else if (plat.unbreakable) {
+                        // Starting platform - gold
+                        const pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.003);
+                        ctx.shadowColor = COLORS.gold;
+                        ctx.shadowBlur = 10 + 5 * pulse;
+                        ctx.fillStyle = COLORS.gold;
+                    } else if (plat.moving) {
+                        // Moving platform - bronze/gold tint
+                        const gradP = ctx.createLinearGradient(plat.x, drawY, plat.x + plat.w, drawY + plat.h);
+                        gradP.addColorStop(0, '#8b7355');
+                        gradP.addColorStop(1, '#6b5b45');
+                        ctx.fillStyle = gradP;
+                    } else {
+                        // Normal platform
+                        const gradP = ctx.createLinearGradient(plat.x, drawY, plat.x, drawY + plat.h);
+                        gradP.addColorStop(0, '#2d3a4f');
+                        gradP.addColorStop(1, '#152030');
+                        ctx.fillStyle = gradP;
+                    }
+
+                    // Platform body with rounded corners
+                    const r = 6;
+                    ctx.beginPath();
+                    ctx.roundRect(plat.x, drawY, plat.w, plat.h, r);
+                    ctx.fill();
+
+                    // Top highlight
+                    if (!plat.broken || plat.unbreakable) {
+                        ctx.fillStyle = plat.unbreakable ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.1)';
+                        ctx.beginPath();
+                        ctx.roundRect(plat.x + 2, drawY + 2, plat.w - 4, 4, r);
+                        ctx.fill();
+                    }
+
+                    // Edge glow for unbreakable
+                    if (plat.unbreakable) {
+                        ctx.strokeStyle = COLORS.goldLight;
+                        ctx.lineWidth = 2;
+                        ctx.shadowColor = COLORS.gold;
+                        ctx.shadowBlur = 8;
+                        ctx.beginPath();
+                        ctx.roundRect(plat.x, drawY, plat.w, plat.h, r);
+                        ctx.stroke();
+                        ctx.shadowBlur = 0;
+                    }
+
+                    // Moving platform indicator
+                    if (plat.moving && !plat.broken) {
+                        ctx.fillStyle = COLORS.gold;
+                        ctx.font = 'bold 10px Cairo';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('⟷', plat.x + plat.w/2, drawY + plat.h/2 + 3);
+                    }
+
+                    ctx.restore();
+
+                    // Increment broken timer
+                    if (plat.broken && !plat.unbreakable) {
+                        plat.brokenTimer++;
+                    }
+                });
+
+                // Render particles
+                particles.forEach(p => {
+                    ctx.save();
+                    ctx.globalAlpha = p.life;
+                    ctx.fillStyle = p.color;
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+                    ctx.restore();
+                });
+
+                // Render player trail
+                player.trail.forEach((t, i) => {
+                    ctx.globalAlpha = t.life * 0.3;
+                    ctx.fillStyle = COLORS.gold;
+                    const size = player.radius * t.life * 0.8;
+                    ctx.beginPath();
+                    ctx.arc(t.x, t.y - cameraY, size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+
+                // Render player
+                const drawX = player.x + player.w/2;
+                const drawY = player.y - cameraY + player.h/2;
+
+                ctx.save();
+                ctx.translate(drawX, drawY);
+                ctx.rotate(player.rotation);
+
+                // Player glow
+                const glowGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, player.radius + 8);
+                glowGrad.addColorStop(0, COLORS.goldGlow);
+                glowGrad.addColorStop(1, 'rgba(212,177,95,0)');
+                ctx.fillStyle = glowGrad;
+                ctx.beginPath();
+                ctx.arc(0, 0, player.radius + 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Player body
+                if (player.isCircle) {
+                    // Circle with gradient
+                    const pGrad = ctx.createRadialGradient(-6, -6, 0, 0, 0, player.radius);
+                    pGrad.addColorStop(0, COLORS.goldLight);
+                    pGrad.addColorStop(0.5, COLORS.gold);
+                    pGrad.addColorStop(1, '#9c7a2e');
+                    ctx.fillStyle = pGrad;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Inner shine
+                    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                    ctx.beginPath();
+                    ctx.arc(-4, -4, player.radius * 0.35, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Eye (simple indicator of direction)
+                    ctx.fillStyle = '#1a1a1a';
+                    ctx.beginPath();
+                    ctx.arc(4, -2, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath();
+                    ctx.arc(5, -3, 1, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // Cube
+                    const pGrad = ctx.createLinearGradient(-player.radius, -player.radius, player.radius, player.radius);
+                    pGrad.addColorStop(0, COLORS.goldLight);
+                    pGrad.addColorStop(1, '#9c7a2e');
+                    ctx.fillStyle = pGrad;
+                    ctx.fillRect(-player.radius, -player.radius, player.w, player.h);
+
+                    // Top face
+                    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+                    ctx.fillRect(-player.radius + 2, -player.radius + 2, player.w - 4, 4);
+                }
+
+                ctx.restore();
+
+                // Score display in canvas (backup)
+                ctx.font = 'bold 28px Cairo';
+                ctx.fillStyle = COLORS.gold;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                ctx.shadowBlur = 4;
+                ctx.shadowOffsetY = 2;
+                ctx.fillText(score.toString(), 16, 16);
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetY = 0;
+
+                // High score indicator
+                if (highScore > 0 && score < highScore) {
+                    ctx.font = '12px Cairo';
+                    ctx.fillStyle = COLORS.textDim;
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`أفضل: ${highScore}`, CANVAS_W - 16, 20);
+                }
+
+                ctx.restore();
+            }
+
+            // Game loop
+            function gameLoop() {
+                update();
+                render();
+                if (gameActive || gameOver) {
+                    animationId = requestAnimationFrame(gameLoop);
+                }
+            }
+
+            // Public start game
+            function startGame() {
+                // Initialize if needed
+                if (!canvas) init();
+
+                const menu = document.getElementById('vordo-menu-overlay');
+                if (menu) menu.classList.add('hidden');
+                const settings = document.getElementById('vordo-settings-overlay');
+                if (settings) settings.classList.add('hidden');
+                const rankings = document.getElementById('vordo-rankings-overlay');
+                if (rankings) rankings.classList.add('hidden');
+                const overlay = document.getElementById('game-overlay');
+                if (overlay) overlay.classList.add('hidden');
+
+                score = 0;
+                gameActive = true;
+                gameOver = false;
+                newHighScore = false;
+                screenShake = 0;
+                screenFlash = 0;
+                particles = [];
+                difficulty = 1;
+                cameraY = 0;
+                worldTop = 0;
+
+                generatePlatforms();
+                resetPlayer();
+                updateScoreDisplay();
+
+                if (animationId) cancelAnimationFrame(animationId);
+                gameLoop();
+
+                playSfx('click');
+            }
+
+            function openMenu() {
+                gameActive = false;
+                if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
+                const menu = document.getElementById('vordo-menu-overlay');
+                if (menu) menu.classList.remove('hidden');
+                const settings = document.getElementById('vordo-settings-overlay');
+                if (settings) settings.classList.add('hidden');
+                const rankings = document.getElementById('vordo-rankings-overlay');
+                if (rankings) rankings.classList.add('hidden');
+                const overlay = document.getElementById('game-overlay');
+                if (overlay) overlay.classList.add('hidden');
+                updateHighScoreDisplay();
+                const el = document.getElementById('vordo-menu-highscore');
+                if (el) el.textContent = highScore;
+                playSfx('click');
+            }
+
+            function openSettings() {
+                const settings = document.getElementById('vordo-settings-overlay');
+                if (settings) settings.classList.remove('hidden');
+                const menu = document.getElementById('vordo-menu-overlay');
+                if (menu) menu.classList.add('hidden');
+                playSfx('click');
+            }
+
+            function closeSettings() {
+                const settings = document.getElementById('vordo-settings-overlay');
+                if (settings) settings.classList.add('hidden');
+                const menu = document.getElementById('vordo-menu-overlay');
+                if (menu) menu.classList.remove('hidden');
+                playSfx('click');
+            }
+
+            function switchSettingsTab(tab) {
+                const profile = document.getElementById('vsettings-content-profile');
+                const gameplay = document.getElementById('vsettings-content-gameplay');
+                const tabProfile = document.getElementById('vsettings-tab-profile');
+                const tabGameplay = document.getElementById('vsettings-tab-gameplay');
+                if (tab === 'profile') {
+                    if (profile) profile.classList.remove('hidden');
+                    if (gameplay) gameplay.classList.add('hidden');
+                    if (tabProfile) { tabProfile.classList.add('bg-amber-500','text-slate-950'); tabProfile.classList.remove('text-gray-400'); }
+                    if (tabGameplay) { tabGameplay.classList.remove('bg-amber-500','text-slate-950'); tabGameplay.classList.add('text-gray-400'); }
+                } else {
+                    if (profile) profile.classList.add('hidden');
+                    if (gameplay) gameplay.classList.remove('hidden');
+                    if (tabGameplay) { tabGameplay.classList.add('bg-amber-500','text-slate-950'); tabGameplay.classList.remove('text-gray-400'); }
+                    if (tabProfile) { tabProfile.classList.remove('bg-amber-500','text-slate-950'); tabProfile.classList.add('text-gray-400'); }
+                }
+                playSfx('click');
+            }
+
+            function saveName() {
+                const input = document.getElementById('vordo-name-input');
+                const name = (input && input.value.trim()) || 'لاعب دوري النخبة';
+                localStorage.setItem('vordoPlayerName', name);
+                const badge = document.getElementById('vordo-current-player-name');
+                if (badge) badge.textContent = name;
+                playSfx('click');
+                const btn = event && event.target;
+                if (btn) { btn.textContent = 'تم ✓'; setTimeout(() => btn.textContent = 'حفظ', 1200); }
+            }
+
+            function toggleAudio() {
+                const cb = document.getElementById('vordo-audio-toggle');
+                if (cb) {
+                    muted = !cb.checked;
+                    localStorage.setItem('vordoMuted', muted ? '1' : '0');
+                }
+                playSfx('click');
+            }
+
+            function setGraphics(val) {
+                const label = document.getElementById('vordo-gfx-label');
+                if (label) {
+                    label.textContent = val === 'high' ? 'عالية (60 FPS)' : val === 'medium' ? 'متوسطة (بدون وهج ثقيل)' : 'خفيفة (أداء فائق وسرعة)';
+                }
+                localStorage.setItem('vordoGfx', val);
+                playSfx('click');
+            }
+
+            function setDifficulty(val) {
+                // Difficulty is now automatic based on score; kept for API compatibility
+                playSfx('click');
+            }
+
+            function openRankings() {
+                const rankings = document.getElementById('vordo-rankings-overlay');
+                if (rankings) rankings.classList.remove('hidden');
+                const menu = document.getElementById('vordo-menu-overlay');
+                if (menu) menu.classList.add('hidden');
+                const list = document.getElementById('vordo-rankings-list');
+                if (list) {
+                    const name = localStorage.getItem('vordoPlayerName') || 'لاعب دوري النخبة';
+                    list.innerHTML = `<div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
+                        <span class="text-xs font-bold text-white">${name}</span>
+                        <span class="text-amber-400 font-black text-sm">${highScore} نقطة</span>
+                    </div>`;
+                }
+                playSfx('click');
+            }
+
+            function closeRankings() {
+                const rankings = document.getElementById('vordo-rankings-overlay');
+                if (rankings) rankings.classList.add('hidden');
+                const menu = document.getElementById('vordo-menu-overlay');
+                if (menu) menu.classList.remove('hidden');
+                playSfx('click');
+            }
+
+            // retry from game over
+            const retryBtn = document.querySelector('#game-overlay button');
+            // (handled via VordoGame.start in HTML)
+
+            // Cleanup
+            window.destroyVordoGame = function() {
+                if (animationId) cancelAnimationFrame(animationId);
+                animationId = null;
+                gameActive = false;
+                // Remove event listeners
+                window.removeEventListener('keydown', handleKeyDown);
+                window.removeEventListener('keyup', handleKeyUp);
+                canvas?.removeEventListener('touchstart', handleTouchStart);
+                canvas?.removeEventListener('touchmove', handleTouchMove);
+                canvas?.removeEventListener('touchend', handleTouchEnd);
+                canvas?.removeEventListener('mousedown', handleMouseDown);
+                canvas?.removeEventListener('mouseup', handleMouseUp);
+                canvas?.removeEventListener('mouseleave', handleMouseUp);
+            };
+
+            // Attach event listeners
+            window.addEventListener('keydown', handleKeyDown);
+            window.addEventListener('keyup', handleKeyUp);
+
+            // Initialize on first tab visit
+            let initialized = false;
+            const originalSwitchTab = window.switchTab;
+            window.switchTab = function(tab) {
+                if (tab === 'vordo-game' && !initialized) {
+                    initialized = true;
+                    // Add event listeners to canvas after it exists
+                    setTimeout(() => {
+                        const c = document.querySelector('#game-canvas canvas');
+                        if (c) {
+                            c.addEventListener('touchstart', handleTouchStart, { passive: false });
+                            c.addEventListener('touchmove', handleTouchMove, { passive: false });
+                            c.addEventListener('touchend', handleTouchEnd);
+                            c.addEventListener('mousedown', handleMouseDown);
+                            c.addEventListener('mouseup', handleMouseUp);
+                            c.addEventListener('mouseleave', handleMouseUp);
+                        }
+                        // Add mute button to UI
+                        addMuteButton();
+                    }, 100);
+                } else if (tab !== 'vordo-game' && gameActive) {
+                    // Pause game when leaving tab
+                    window.destroyVordoGame();
+                }
+                return originalSwitchTab(tab);
+            };
+
+            function addMuteButton() {
+                const container = document.getElementById('vordo-game-container');
+                if (container && !document.getElementById('vordo-mute-btn')) {
+                    const btn = document.createElement('button');
+                    btn.id = 'vordo-mute-btn';
+                    btn.onclick = window.toggleVordoMute;
+                    btn.className = 'absolute top-4 right-4 z-20 p-2 rounded-full bg-slate-900/80 border border-slate-700 text-xl hover:bg-slate-800 transition';
+                    btn.textContent = muted ? '🔇' : '🔊';
+                    btn.style.backdropFilter = 'blur(8px)';
+                    container.style.position = 'relative';
+                    container.appendChild(btn);
+                }
+            }
+
+            // Initialize high score display
+            function updateHighScoreDisplay() {
+                const el = document.getElementById('vordo-highscore-display');
+                if (el) el.textContent = highScore;
+            }
+
+            // Expose for UI
+            window.VordoGame = {
+                start: startGame,
+                openMenu: openMenu,
+                openSettings: openSettings,
+                closeSettings: closeSettings,
+                switchSettingsTab: switchSettingsTab,
+                saveName: saveName,
+                toggleAudio: toggleAudio,
+                setGraphics: setGraphics,
+                setDifficulty: setDifficulty,
+                openRankings: openRankings,
+                closeRankings: closeRankings,
+                getScore: () => score,
+                getHighScore: () => highScore,
+                isActive: () => gameActive
+            };
+
+            // Wire game over buttons
+            const goRetry = document.getElementById('game-over-retry');
+            // fallback: find retry button inside game-overlay
+            const goOverlay = document.getElementById('game-overlay');
+            if (goOverlay) {
+                goOverlay.querySelectorAll('button').forEach(b => {
+                    const t = b.textContent || '';
+                    if (t.indexOf('إعادة') !== -1 || t.indexOf('play') !== -1) {
+                        b.onclick = startGame;
+                    } else if (t.indexOf('قائمة') !== -1 || t.indexOf('menu') !== -1) {
+                        b.onclick = openMenu;
+                    }
+                });
+            }
+
+            // Initial settings sync
+            const nameInput = document.getElementById('vordo-name-input');
+            if (nameInput) nameInput.value = localStorage.getItem('vordoPlayerName') || '';
+            const badge = document.getElementById('vordo-current-player-name');
+            if (badge) badge.textContent = localStorage.getItem('vordoPlayerName') || 'لاعب دوري النخبة';
+            const audioCb = document.getElementById('vordo-audio-toggle');
+            if (audioCb) audioCb.checked = !muted;
+            const gfxSel = document.getElementById('vordo-gfx-select');
+            if (gfxSel) gfxSel.value = localStorage.getItem('vordoGfx') || 'high';
+            const diffSel = document.getElementById('vordo-diff-select');
+            if (diffSel) diffSel.value = localStorage.getItem('vordoDiff') || 'normal';
+
+            // Initial high score display update
+            updateHighScoreDisplay();
+
+            return window.VordoGame;
+        })();
+    </script>
+<script>
+// ===== FOOTDLE CLASSIC =====
+(function(){
+  const PLAYERS = [
+    {name:'Haaland', club:'Man City', league:'Premier League', position:'FW', nation:'Norway', continent:'Europe', age:24, number:9, goals:27, assists:5},
+    {name:'Salah', club:'Liverpool', league:'Premier League', position:'FW', nation:'Egypt', continent:'Africa', age:32, number:11, goals:18, assists:10},
+    {name:'De Bruyne', club:'Man City', league:'Premier League', position:'MF', nation:'Belgium', continent:'Europe', age:33, number:17, goals:4, assists:10},
+    {name:'Saka', club:'Arsenal', league:'Premier League', position:'FW', nation:'England', continent:'Europe', age:23, number:7, goals:16, assists:9},
+    {name:'Son', club:'Tottenham', league:'Premier League', position:'FW', nation:'South Korea', continent:'Asia', age:32, number:7, goals:17, assists:10},
+    {name:'Palmer', club:'Chelsea', league:'Premier League', position:'MF', nation:'England', continent:'Europe', age:22, number:20, goals:22, assists:11},
+    {name:'Vinicius Jr', club:'Real Madrid', league:'La Liga', position:'FW', nation:'Brazil', continent:'South America', age:24, number:7, goals:15, assists:6},
+    {name:'Bellingham', club:'Real Madrid', league:'La Liga', position:'MF', nation:'England', continent:'Europe', age:21, number:5, goals:19, assists:6},
+    {name:'Lewandowski', club:'Barcelona', league:'La Liga', position:'FW', nation:'Poland', continent:'Europe', age:36, number:9, goals:19, assists:8},
+    {name:'Yamal', club:'Barcelona', league:'La Liga', position:'FW', nation:'Spain', continent:'Europe', age:17, number:19, goals:5, assists:8},
+    {name:'Mbappe', club:'Real Madrid', league:'La Liga', position:'FW', nation:'France', continent:'Europe', age:25, number:9, goals:24, assists:5},
+    {name:'Griezmann', club:'Atletico Madrid', league:'La Liga', position:'FW', nation:'France', continent:'Europe', age:33, number:7, goals:16, assists:7},
+    {name:'Lautaro', club:'Inter', league:'Serie A', position:'FW', nation:'Argentina', continent:'South America', age:27, number:10, goals:24, assists:3},
+    {name:'Leao', club:'AC Milan', league:'Serie A', position:'FW', nation:'Portugal', continent:'Europe', age:25, number:10, goals:9, assists:9},
+    {name:'Kvaratskhelia', club:'Napoli', league:'Serie A', position:'FW', nation:'Georgia', continent:'Europe', age:23, number:77, goals:11, assists:6},
+    {name:'Dybala', club:'Roma', league:'Serie A', position:'FW', nation:'Argentina', continent:'South America', age:30, number:21, goals:13, assists:7},
+    {name:'Kane', club:'Bayern Munich', league:'Bundesliga', position:'FW', nation:'England', continent:'Europe', age:31, number:9, goals:36, assists:8},
+    {name:'Musiala', club:'Bayern Munich', league:'Bundesliga', position:'MF', nation:'Germany', continent:'Europe', age:21, number:42, goals:10, assists:6},
+    {name:'Wirtz', club:'Bayer Leverkusen', league:'Bundesliga', position:'MF', nation:'Germany', continent:'Europe', age:21, number:10, goals:11, assists:11},
+    {name:'Dembele', club:'PSG', league:'Ligue 1', position:'FW', nation:'France', continent:'Europe', age:27, number:10, goals:3, assists:6},
+    {name:'Hakimi', club:'PSG', league:'Ligue 1', position:'DF', nation:'Morocco', continent:'Africa', age:26, number:2, goals:4, assists:5},
+    {name:'Donnarumma', club:'PSG', league:'Ligue 1', position:'GK', nation:'Italy', continent:'Europe', age:25, number:99, goals:0, assists:0},
+    {name:'Alisson', club:'Liverpool', league:'Premier League', position:'GK', nation:'Brazil', continent:'South America', age:31, number:1, goals:0, assists:0},
+    {name:'Courtois', club:'Real Madrid', league:'La Liga', position:'GK', nation:'Belgium', continent:'Europe', age:32, number:1, goals:0, assists:0},
+    {name:'Neuer', club:'Bayern Munich', league:'Bundesliga', position:'GK', nation:'Germany', continent:'Europe', age:38, number:1, goals:0, assists:0},
+    {name:'Rodri', club:'Man City', league:'Premier League', position:'MF', nation:'Spain', continent:'Europe', age:28, number:16, goals:8, assists:9},
+    {name:'Foden', club:'Man City', league:'Premier League', position:'MF', nation:'England', continent:'Europe', age:24, number:47, goals:19, assists:8},
+    {name:'Rashford', club:'Man Utd', league:'Premier League', position:'FW', nation:'England', continent:'Europe', age:26, number:10, goals:7, assists:2},
+    {name:'Bruno Fernandes', club:'Man Utd', league:'Premier League', position:'MF', nation:'Portugal', continent:'Europe', age:30, number:8, goals:10, assists:8},
+    {name:'Odegaard', club:'Arsenal', league:'Premier League', position:'MF', nation:'Norway', continent:'Europe', age:25, number:8, goals:8, assists:10}
+  ];
+
+  const ATTRS = ['club','league','position','nation','continent','age','number','goals','assists'];
+  const LABELS = {club:'النادي',league:'الدوري',position:'المركز',nation:'الجنسية',continent:'القارة',age:'العمر',number:'الرقم',goals:'الأهداف',assists:'التمريرات'};
+
+  let target = null;
+  let guesses = [];
+  let done = false;
+  let streak = parseInt(localStorage.getItem('footdleStreak')||'0');
+
+  function daySeed(){ const d=new Date(); return d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate(); }
+  function pickTarget(){ const idx = daySeed() % PLAYERS.length; target = PLAYERS[idx]; }
+  function colorFor(attr, val){
+    const t = target[attr];
+    if (attr==='age') { if(val===t) return 'green'; if(Math.abs(val-t)<=2) return 'yellow'; return 'grey'; }
+    if (attr==='number') { if(val===t) return 'green'; if(Math.abs(val-t)<=2) return 'yellow'; return 'grey'; }
+    if (attr==='goals' || attr==='assists') { if(val===t) return 'green'; if(Math.abs(val-t)<=2) return 'yellow'; return 'grey'; }
+    if (attr==='club') return val===t?'green':'grey';
+    if (attr==='league') return val===t?'green':'grey';
+    if (attr==='position') return val===t?'green':'grey';
+    if (attr==='nation') return val===t?'green':'grey';
+    if (attr==='continent') return val===t?'green':'grey';
+    return 'grey';
+  }
+  const cls = {green:'bg-emerald-500 text-white', yellow:'bg-amber-500 text-slate-950', grey:'bg-slate-700 text-gray-300'};
+
+  function renderBoard(){
+    const board = document.getElementById('footdle-board');
+    if(!board) return;
+    board.innerHTML = '';
+    for(let r=0;r<6;r++){
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-9 gap-1';
+      if(r < guesses.length){
+        const g = guesses[r];
+        ATTRS.forEach(a=>{
+          const cell = document.createElement('div');
+          cell.className = 'rounded-lg p-1 text-center text-[10px] font-bold ' + cls[colorFor(a,g[a])];
+          cell.textContent = g[a];
+          row.appendChild(cell);
+        });
+      } else {
+        ATTRS.forEach(a=>{
+          const cell = document.createElement('div');
+          cell.className = 'rounded-lg p-1 text-center text-[10px] font-bold bg-slate-800 text-gray-500 border border-slate-700';
+          cell.textContent = LABELS[a];
+          row.appendChild(cell);
+        });
+      }
+      board.appendChild(row);
+    }
+  }
+
+  function search(q){
+    q = q.trim().toLowerCase();
+    const box = document.getElementById('footdle-suggestions');
+    if(!box) return;
+    if(!q){ box.classList.add('hidden'); return; }
+    const res = PLAYERS.filter(p=>p.name.toLowerCase().includes(q)).slice(0,8);
+    if(!res.length){ box.classList.add('hidden'); return; }
+    box.innerHTML = res.map(p=>`<div class="px-3 py-2 text-sm text-white hover:bg-slate-800 cursor-pointer border-b border-slate-800" data-name="${p.name}">${p.name} <span class="text-gray-500 text-xs">(${p.club})</span></div>`).join('');
+    box.classList.remove('hidden');
+    box.querySelectorAll('[data-name]').forEach(el=> el.onclick = ()=> pick(el.dataset.name));
+  }
+
+  function pick(name){
+    if(done) return;
+    const p = PLAYERS.find(x=>x.name===name);
+    if(!p) return;
+    const box = document.getElementById('footdle-suggestions'); if(box) box.classList.add('hidden');
+    const inp = document.getElementById('footdle-search'); if(inp) inp.value='';
+    guesses.push({...p});
+    renderBoard();
+    const status = document.getElementById('footdle-status');
+    if(p.name===target.name){
+      done = true; streak++; localStorage.setItem('footdleStreak', streak);
+      if(status) status.textContent = '🎉 أحسنت! streak: '+streak;
+      showModal(true);
+    } else if(guesses.length>=6){
+      done = true; streak=0; localStorage.setItem('footdleStreak', '0');
+      if(status) status.textContent = '❌ انتهت المحاولات';
+      showModal(false);
+    } else {
+      if(status) status.textContent = 'محاولة '+guesses.length+'/6';
+    }
+    const st = document.getElementById('footdle-streak'); if(st) st.textContent = 'Streak: '+streak;
+  }
+
+  function showModal(win){
+    const m = document.getElementById('footdle-modal');
+    if(!m) return;
+    document.getElementById('footdle-modal-title').textContent = win?'🎉 فوز!':'❌ خسارة';
+    document.getElementById('footdle-modal-msg').textContent = win?'خمنت اللاعب بشكل صحيح!':'اللاعب كان:';
+    document.getElementById('footdle-modal-answer').textContent = target.name+' ('+target.club+')';
+    m.classList.remove('hidden'); m.classList.add('flex');
+  }
+
+  function share(){
+    const lines = guesses.map(g=> ATTRS.map(a=>{const c=colorFor(a,g[a]); return c==='green'?'🟩':c==='yellow'?'🟨':'⬜';}).join('')).join('\n');
+    const text = 'Footdle Classic\n'+lines+'\n'+(guesses[guesses.length-1]?.name===target.name?'✅':'❌')+' '+guesses.length+'/6';
+    if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=>alert('تم النسخ!'));
+    else alert(text);
+  }
+
+  function init(){
+    pickTarget();
+    guesses=[]; done=false;
+    renderBoard();
+    const status=document.getElementById('footdle-status'); if(status) status.textContent='محاولة 0/6';
+    const st=document.getElementById('footdle-streak'); if(st) st.textContent='Streak: '+streak;
+    const inp=document.getElementById('footdle-search');
+    if(inp){ inp.value=''; inp.oninput = e=> search(e.target.value); }
+  }
+
+  window.Footdle = { init, share, pick };
+  // auto-init when tab opened
+  const orig = window.switchTab;
+  window.switchTab = function(tab){
+    if(orig) orig(tab);
+    if(tab==='vordo-game') setTimeout(init, 50);
+  };
+  // init if already visible
+  if(document.getElementById('view-vordo-game') && !document.getElementById('view-vordo-game').classList.contains('hidden')) init();
+})();
+</script>
 </body>
 </html>
+
 
