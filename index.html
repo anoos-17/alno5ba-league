@@ -2087,7 +2087,7 @@ html[data-theme="day"] .flex-slide-dots button[aria-current="step"] { background
   @media(prefers-reduced-motion:reduce){.flex-launch-progress i,.flex-launch-progress b{transition:none!important}.flex-launch-brand,.contribution-hero{animation:none!important;transition:none!important}}
   /* Full-bleed FLEX welcome: the supplied league artwork is the scene, never a framed thumbnail. */
   .flex-onboarding{inset:0;padding:0;display:block;overflow:hidden;background:#080510;backdrop-filter:none}
-  .flex-onboarding-backdrop{inset:0;background:linear-gradient(180deg,rgba(8,5,15,.04) 8%,rgba(8,5,15,.02) 42%,rgba(8,5,15,.58) 66%,#080510 100%),url('assets/flex-app-image.jpeg') center 44%/cover no-repeat;animation:flexWelcomeScene 16s ease-in-out infinite alternate}
+  .flex-onboarding-backdrop{inset:0;background:linear-gradient(180deg,rgba(12,7,24,.18) 0%,rgba(26,10,42,.12) 38%,rgba(14,7,25,.48) 66%,#080510 100%),url('assets/stadium-night.jpg') center 56%/cover no-repeat;animation:flexWelcomeScene 16s ease-in-out infinite alternate}
   .flex-onboarding-shell{display:flex;width:100%;height:100vh;height:100dvh;min-height:560px;flex-direction:column;align-items:center;justify-content:flex-end;gap:0;overflow:hidden;padding:28px max(22px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom));border:0;border-radius:0;background:linear-gradient(180deg,transparent 38%,rgba(8,5,15,.1) 54%,rgba(8,5,15,.88) 74%,#080510 100%);box-shadow:none;text-align:center;animation:flexWelcomeIn .75s cubic-bezier(.18,.72,.22,1) both}
   .flex-onboarding-close{inset:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) auto auto;width:40px;height:40px;border-color:rgba(240,226,255,.2);color:#f6f0ff;background:rgba(15,9,24,.46);backdrop-filter:blur(12px)}
   .flex-onboarding-logo,.flex-onboarding-kicker{display:none}
@@ -8849,7 +8849,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const launchDuration=3500; let launchStart=0, launchFrame=0;
     if(launchCanvas&&launchCanvas.getContext){
         const ctx=launchCanvas.getContext('2d',{alpha:false}); let width=0,height=0,dpr=1;
-        const artwork=new Image(); artwork.src='assets/flex-app-image.jpeg';
+        const artwork=new Image(); artwork.src='assets/stadium-night.jpg';
         const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         const resizeLaunch=()=>{dpr=Math.min(window.devicePixelRatio||1,1.5);width=window.innerWidth;height=window.innerHeight;launchCanvas.width=Math.round(width*dpr);launchCanvas.height=Math.round(height*dpr);launchCanvas.style.width=width+'px';launchCanvas.style.height=height+'px';};
         resizeLaunch();window.addEventListener('resize',resizeLaunch,{passive:true});
