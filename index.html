@@ -2147,18 +2147,19 @@ html[data-theme="day"] .flex-slide-dots button[aria-current="step"] { background
   @media(min-width:900px){#view-formations .pitch-rows{padding-inline:4.5%!important}#view-formations .pitch-row{gap:clamp(8px,2vw,22px)}}
   @media(prefers-reduced-motion:reduce){#view-formations .pitch-player-arrive{will-change:auto}}
 </style>
-<style id="flex-fullscreen-intro-fix">
-  /* Keep the supplied artwork whole; a softened copy fills the surrounding screen. */
-  .flex-launch-video-scene{background:#080510}
-  .flex-launch-video-vignette{background:linear-gradient(180deg,rgba(7,4,14,.14),rgba(8,4,14,.02) 48%,rgba(7,4,14,.66)),radial-gradient(ellipse at 50% 44%,transparent 30%,rgba(7,4,14,.42) 100%)}
+<style id="flex-fullscreen-intro-fill">
+  /* The art itself fills the viewport; only a color veil sits above it. */
+  .flex-launch-video-scene,.flex-launch-video-scene canvas,.flex-launch-video-scene video{width:100vw;height:100dvh;min-height:100vh}
+  .flex-launch-video-scene canvas,.flex-launch-video-scene video{object-fit:cover}
+  .flex-launch-video-vignette{background:linear-gradient(180deg,rgba(7,4,14,.16),rgba(8,4,14,.03) 48%,rgba(7,4,14,.52) 72%,rgba(7,4,14,.88)),radial-gradient(ellipse at 50% 42%,transparent 38%,rgba(7,4,14,.28) 100%)}
   .flex-launch-content{z-index:2;width:100%;padding-inline:clamp(18px,5vw,54px);padding-bottom:max(32px,calc(env(safe-area-inset-bottom) + 26px))}
   .flex-launch-caption{font-size:clamp(25px,4vw,40px);line-height:1.2}
   .flex-launch-season-line{font-size:clamp(12px,1.5vw,16px)}
   .flex-launch-loading{width:min(100%,520px);margin-top:clamp(18px,3vh,30px)}
   .flex-onboarding{height:100vh;height:100dvh;overflow:hidden;background:#080510}
-  .flex-onboarding-backdrop{overflow:hidden;background:radial-gradient(ellipse at 50% 35%,rgba(127,74,185,.2),transparent 50%)}
-  .flex-onboarding-backdrop::before{position:absolute;inset:-28px;z-index:0;content:"";background:url("assets/flex-app-image.jpeg") center/cover no-repeat;filter:blur(24px) brightness(.4) saturate(1.16);transform:scale(1.08)}
-  .flex-onboarding-backdrop::after{position:absolute;inset:0;z-index:1;content:"";background-image:linear-gradient(180deg,rgba(8,5,15,.08) 5%,rgba(8,5,15,.02) 43%,rgba(8,5,15,.62) 67%,#080510 100%),url("assets/flex-app-image.jpeg");background-position:center,center 40%;background-repeat:no-repeat;background-size:100% 100%,min(92vw,84vh) auto}
+  .flex-onboarding-backdrop{overflow:hidden;background-image:linear-gradient(180deg,rgba(8,5,15,.08) 4%,rgba(8,5,15,.02) 42%,rgba(8,5,15,.56) 68%,#080510 100%),url("assets/flex-app-image.jpeg");background-position:center,center 44%;background-repeat:no-repeat;background-size:100% 100%,cover}
+  .flex-onboarding-backdrop::before{display:none}
+  .flex-onboarding-backdrop::after{position:absolute;inset:0;z-index:1;content:"";background:radial-gradient(ellipse at 50% 38%,transparent 28%,rgba(8,5,15,.2) 100%);pointer-events:none}
   .flex-onboarding-shell{position:relative;z-index:2;width:100%;height:100vh;height:100dvh;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding-top:max(58px,calc(env(safe-area-inset-top) + 52px));padding-bottom:max(26px,calc(env(safe-area-inset-bottom) + 18px));scrollbar-width:none}
   .flex-onboarding-shell::-webkit-scrollbar{display:none}
   .flex-onboarding-close{z-index:3}
@@ -2169,7 +2170,7 @@ html[data-theme="day"] .flex-slide-dots button[aria-current="step"] { background
     .flex-launch-content{padding-inline:22px;padding-bottom:max(34px,calc(env(safe-area-inset-bottom) + 24px))}
     .flex-launch-caption{font-size:clamp(25px,7vw,34px)}
     .flex-launch-loading{width:min(100%,460px);margin-top:21px}
-    .flex-onboarding-backdrop::after{background-position:center,center 39%;background-size:100% 100%,min(92vw,74vh) auto}
+    .flex-onboarding-backdrop{background-position:center,54% 43%}
     .flex-onboarding-shell{padding-top:max(64px,calc(env(safe-area-inset-top) + 56px));padding-inline:max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-left));padding-bottom:max(25px,calc(env(safe-area-inset-bottom) + 18px))}
     .flex-onboarding-shell h2{font-size:clamp(25px,7vw,34px)}
     .flex-onboarding-lead{max-width:370px;font-size:14px}
@@ -2184,7 +2185,7 @@ html[data-theme="day"] .flex-slide-dots button[aria-current="step"] { background
     .flex-onboarding-footer{gap:8px;padding-top:8px}
     .flex-onboarding-footer>button{min-height:46px}
   }
-  @media(prefers-reduced-motion:reduce){.flex-onboarding-backdrop::before{filter:blur(18px) brightness(.4)}.flex-onboarding-backdrop::after{animation:none!important}}
+  @media(prefers-reduced-motion:reduce){.flex-onboarding-backdrop::after{animation:none!important}}
 </style></head>
 <body class="custom-scrollbar site-entering">
 <script>window.setTimeout(() => document.body.classList.remove('site-entering'), 1950);</script>
@@ -2720,7 +2721,7 @@ html[data-theme="day"] .flex-slide-dots button[aria-current="step"] { background
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getDatabase, ref, onValue, set as firebaseSet, get, update as firebaseUpdate, runTransaction as firebaseRunTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
         import { getStorage, ref as storageRef, uploadBytes as firebaseUploadBytes, getDownloadURL, deleteObject as firebaseDeleteObject } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
-        // This hosted copy is a visual preview. It can read league data but cannot save or upload anything.
+        // Preview build: show live data but prevent database and upload mutations.
         const previewWriteBlocked = () => Promise.reject(new Error('هذه نسخة معاينة للعرض فقط؛ الحفظ معطّل.'));
         const set = (...args) => previewWriteBlocked();
         const update = (...args) => previewWriteBlocked();
@@ -8895,7 +8896,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const t=reducedMotion?0:now/1000;ctx.setTransform(dpr,0,0,dpr,0,0);
             const bg=ctx.createLinearGradient(0,0,0,height);bg.addColorStop(0,'#090511');bg.addColorStop(.48,'#1b0c2c');bg.addColorStop(1,'#08050f');ctx.fillStyle=bg;ctx.fillRect(0,0,width,height);
             const glow=ctx.createRadialGradient(width*(.5+Math.sin(t*.28)*.08),height*.43,4,width*.5,height*.47,Math.max(width,height)*.72);glow.addColorStop(0,'rgba(155,91,231,.34)');glow.addColorStop(.44,'rgba(104,48,153,.2)');glow.addColorStop(1,'rgba(9,5,15,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);
-            if(artwork.complete&&artwork.naturalWidth){const coverScale=Math.max(width/artwork.naturalWidth,height/artwork.naturalHeight);ctx.save();ctx.filter=`blur(${Math.max(18,Math.min(width,height)*.035)}px) brightness(.42) saturate(1.2)`;ctx.drawImage(artwork,(width-artwork.naturalWidth*coverScale)/2,(height-artwork.naturalHeight*coverScale)/2,artwork.naturalWidth*coverScale,artwork.naturalHeight*coverScale);ctx.restore();const fitScale=Math.min(width/artwork.naturalWidth,height/artwork.naturalHeight)*.92,artW=artwork.naturalWidth*fitScale,artH=artwork.naturalHeight*fitScale,artY=(height-artH)/2-height*.025;ctx.save();ctx.globalAlpha=.98;ctx.shadowColor='rgba(178,123,255,.28)';ctx.shadowBlur=Math.min(width,height)*.035;ctx.drawImage(artwork,(width-artW)/2,artY,artW,artH);ctx.restore();const shade=ctx.createLinearGradient(0,0,0,height);shade.addColorStop(0,'rgba(7,4,14,.14)');shade.addColorStop(.58,'rgba(8,4,14,.02)');shade.addColorStop(1,'rgba(7,4,14,.72)');ctx.fillStyle=shade;ctx.fillRect(0,0,width,height);}
+            if(artwork.complete&&artwork.naturalWidth){const scale=Math.max(width/artwork.naturalWidth,height/artwork.naturalHeight),sw=width/scale,sh=height/scale,sx=(artwork.naturalWidth-sw)/2,sy=(artwork.naturalHeight-sh)/2;ctx.save();ctx.filter='saturate(1.08) brightness(.94)';ctx.drawImage(artwork,sx,sy,sw,sh,0,0,width,height);ctx.restore();const shade=ctx.createLinearGradient(0,0,0,height);shade.addColorStop(0,'rgba(7,4,14,.16)');shade.addColorStop(.48,'rgba(8,4,14,.04)');shade.addColorStop(.72,'rgba(7,4,14,.48)');shade.addColorStop(1,'rgba(7,4,14,.88)');ctx.fillStyle=shade;ctx.fillRect(0,0,width,height);}
             launchFrame=requestAnimationFrame(drawLaunch);
         };
         drawLaunch(0);
