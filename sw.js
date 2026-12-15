@@ -1,7 +1,11 @@
-const CACHE_NAME = 'elite-league-pwa-icons-v3-20261014';
+const CACHE_NAME = 'elite-league-flex-v1-20261213';
 const APP_ASSETS = [
   '/',
   '/manifest.json',
+  '/assets/flex-app-image.jpeg',
+  '/assets/stadium-night.jpg',
+  '/assets/stadium-aerial.jpg',
+  '/assets/flex-coach.png',
   '/league-icon-180.png',
   '/league-icon-192.png',
   '/league-icon-512.png'
